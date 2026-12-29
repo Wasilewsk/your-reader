@@ -299,27 +299,27 @@ public class AppListActivity extends Activity {
 
   private void choosePageFor(final LauncherApps.AppInfo app) {
     int pages = prefs.getHomePages();
-    String[] labels = new String[pages];
+    String[] labels = new String[pages + 1];
     for (int i = 0; i < pages; i++) {
       labels[i] = "Home page " + (i + 1);
     }
+    labels[pages] = "New page";
     new AlertDialog.Builder(this)
         .setTitle("Add " + app.label + " to")
         .setItems(
             labels,
             (dialog, which) -> {
-              List<String> keys = prefs.getPageApps(which);
-              if (keys.contains(app.key)) {
-                say(app.label + " is already on home page " + (which + 1) + ".");
-                return;
+              int preferred = which == pages ? pages : which;
+              int added = prefs.addAppToHome(app.key, preferred);
+              if (added == -2) {
+                say(app.label + " is already on a home page.");
+              } else if (added < 0) {
+                say("All home pages are full.");
+              } else if (which == pages) {
+                say(app.label + " added to a new home page.");
+              } else {
+                say(app.label + " added to home page " + (added + 1) + ".");
               }
-              if (keys.size() >= prefs.getColumns() * prefs.getRows()) {
-                say("Home page " + (which + 1) + " is full.");
-                return;
-              }
-              keys.add(app.key);
-              prefs.savePageApps(which, keys);
-              say(app.label + " added to home page " + (which + 1) + ".");
             })
         .setNegativeButton("Cancel", null)
         .show();

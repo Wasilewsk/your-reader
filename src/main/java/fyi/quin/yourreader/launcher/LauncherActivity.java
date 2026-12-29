@@ -52,7 +52,8 @@ public class LauncherActivity extends Activity {
   private TextView batteryText;
   private TextView notifText;
   private SnapPager pager;
-  private LinearLayout dotsRow;
+  private PageSlider pageSlider;
+  private boolean updatingSlider;
   private TextView pageLabel;
   private LinearLayout dockRow;
   private Button appsButton;
@@ -111,10 +112,33 @@ public class LauncherActivity extends Activity {
     indicator.setOrientation(LinearLayout.VERTICAL);
     indicator.setGravity(Gravity.CENTER_HORIZONTAL);
     indicator.setPadding(0, dp(4), 0, dp(4));
-    dotsRow = new LinearLayout(this);
-    dotsRow.setOrientation(LinearLayout.HORIZONTAL);
-    dotsRow.setGravity(Gravity.CENTER);
-    indicator.addView(dotsRow, new LinearLayout.LayoutParams(WRAP, WRAP));
+    pageSlider = new PageSlider(this);
+    pageSlider.setPages(1, 0);
+    pageSlider.setOnSeekBarChangeListener(
+        new android.widget.SeekBar.OnSeekBarChangeListener() {
+          @Override
+          public void onProgressChanged(
+              android.widget.SeekBar seekBar, int progress, boolean fromUser) {
+            if (!fromUser || updatingSlider) {
+              return;
+            }
+            int count = pager.getPageCount();
+            if (progress >= 0 && progress < count && progress != pager.getCurrentPage()) {
+              pager.goToPage(progress, false);
+            }
+          }
+
+          @Override
+          public void onStartTrackingTouch(android.widget.SeekBar seekBar) {}
+
+          @Override
+          public void onStopTrackingTouch(android.widget.SeekBar seekBar) {
+            if (!updatingSlider) {
+              pager.goToPage(seekBar.getProgress(), true);
+            }
+          }
+        });
+    indicator.addView(pageSlider, new LinearLayout.LayoutParams(MATCH, dp(34)));
     pageLabel = new TextView(this);
     pageLabel.setTextColor(WHITE);
     pageLabel.setTextSize(13);
@@ -423,7 +447,11 @@ public class LauncherActivity extends Activity {
     }
     pager.setPages(pages);
     int page = Math.max(0, Math.min(pages.size() - 1, keep));
-    pager.goToPage(page, false);
+    pager.post(
+        () -> {
+          pager.goToPage(page, false);
+          updateIndicator(page, pages.size());
+        });
     updateIndicator(page, pages.size());
   }
 
@@ -437,26 +465,12 @@ public class LauncherActivity extends Activity {
   }
 
   private void updateIndicator(int page, int total) {
-    if (dotsRow == null) {
+    if (pageSlider == null) {
       return;
     }
-    dotsRow.removeAllViews();
-    for (int i = 0; i < total; i++) {
-      final int target = i;
-      View dot = new View(this);
-      int size = i == page ? 10 : 7;
-      dot.setBackground(circle(i == page ? WHITE : 0x88FFFFFF, size));
-      dot.setClickable(true);
-      dot.setFocusable(true);
-      dot.setContentDescription("Page " + (i + 1) + " of " + total);
-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(size), dp(size));
-      lp.leftMargin = dp(4);
-      lp.rightMargin = dp(4);
-      lp.topMargin = dp(4);
-      lp.bottomMargin = dp(4);
-      dot.setOnClickListener(v -> pager.goToPage(target, true));
-      dotsRow.addView(dot, lp);
-    }
+    updatingSlider = true;
+    pageSlider.setPages(total, page);
+    updatingSlider = false;
     String label = "Page " + (page + 1) + " of " + total;
     if (label.contentEquals(pageLabel.getText() == null ? "" : pageLabel.getText())) {
       return;
@@ -473,7 +487,7 @@ public class LauncherActivity extends Activity {
     col.setPadding(dp(12), dp(4), dp(12), dp(16));
 
     TextView header = new TextView(this);
-    header.setText("Home " + (pageIndex + 1));
+    header.setText("Home page " + (pageIndex + 1));
     header.setTextColor(0xB3FFFFFF);
     header.setTextSize(13);
     header.setGravity(Gravity.CENTER);
@@ -618,7 +632,7 @@ public class LauncherActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(MATCH, WRAP);
-        rlp.topMargin = dp(10);
+        rlp.topMargin = dp(6);
         parent.addView(row, rlp);
       }
       LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, WRAP, 1f);
@@ -641,7 +655,7 @@ public class LauncherActivity extends Activity {
     cell.setGravity(Gravity.CENTER_HORIZONTAL);
     cell.setClickable(true);
     cell.setFocusable(true);
-    cell.setPadding(dp(2), dp(4), dp(2), dp(4));
+    cell.setPadding(dp(2), dp(2), dp(2), dp(2));
 
     String desc = label;
     if (badge > 0) {
@@ -793,27 +807,25 @@ public class LauncherActivity extends Activity {
       labels[i] = apps.get(i).label;
     }
     new AlertDialog.Builder(this)
-        .setTitle("Add app to page " + (pageIndex + 1))
+        .setTitle("Add app to home page " + (pageIndex + 1))
         .setItems(labels, (dialog, which) -> addAppToPage(pageIndex, apps.get(which)))
         .setNegativeButton("Cancel", null)
         .show();
   }
 
   private void addAppToPage(int pageIndex, LauncherApps.AppInfo app) {
-    List<String> keys = prefs.getPageApps(pageIndex);
-    if (keys.contains(app.key)) {
-      say(app.label + " is already on this page.");
+    int added = prefs.addAppToHome(app.key, pageIndex);
+    if (added == -2) {
+      say(app.label + " is already on a home page.");
       return;
     }
-    int capacity = prefs.getColumns() * prefs.getRows();
-    if (keys.size() >= capacity) {
-      say("This page is full. Remove an app or change the grid in launcher settings.");
+    if (added < 0) {
+      say("All home pages are full.");
       return;
     }
-    keys.add(app.key);
-    prefs.savePageApps(pageIndex, keys);
     rebuildPages();
-    say(app.label + " added.");
+    int displayPage = added + suitePageOffset() + 1;
+    say(app.label + " added to page " + displayPage + ".");
   }
 
   private void say(String message) {
@@ -830,37 +842,30 @@ public class LauncherActivity extends Activity {
     final List<Runnable> actions = new ArrayList<>();
     labels.add("Open");
     actions.add(() -> openApp(key));
-    final int pages = prefs.getHomePages();
-    if (pageIndex + 1 < pages) {
-      labels.add("Move to next page");
-      actions.add(
-          () -> {
-            List<String> from = prefs.getPageApps(pageIndex);
-            from.remove(key);
-            prefs.savePageApps(pageIndex, from);
-            List<String> to = prefs.getPageApps(pageIndex + 1);
-            if (!to.contains(key)) {
-              to.add(key);
-            }
-            prefs.savePageApps(pageIndex + 1, to);
+    labels.add("Move to next page");
+    actions.add(
+        () -> {
+          int dest = prefs.moveAppAcrossPages(pageIndex, key, 1);
+          if (dest < 0) {
+            say("Could not move " + app.label + " to the next page.");
+          } else {
             rebuildPages();
-            say(app.label + " moved to page " + (pageIndex + 2) + ".");
-          });
-    }
+            int displayPage = dest + suitePageOffset() + 1;
+            say(app.label + " moved to page " + displayPage + ".");
+          }
+        });
     if (pageIndex > 0) {
       labels.add("Move to previous page");
       actions.add(
           () -> {
-            List<String> from = prefs.getPageApps(pageIndex);
-            from.remove(key);
-            prefs.savePageApps(pageIndex, from);
-            List<String> to = prefs.getPageApps(pageIndex - 1);
-            if (!to.contains(key)) {
-              to.add(key);
+            int dest = prefs.moveAppAcrossPages(pageIndex, key, -1);
+            if (dest < 0) {
+              say("Could not move " + app.label + " to the previous page.");
+            } else {
+              rebuildPages();
+              int displayPage = dest + suitePageOffset() + 1;
+              say(app.label + " moved to page " + displayPage + ".");
             }
-            prefs.savePageApps(pageIndex - 1, to);
-            rebuildPages();
-            say(app.label + " moved to page " + pageIndex + ".");
           });
     }
     labels.add("Move up");
@@ -907,9 +912,7 @@ public class LauncherActivity extends Activity {
     labels.add("Remove from home");
     actions.add(
         () -> {
-          List<String> keys = prefs.getPageApps(pageIndex);
-          keys.remove(key);
-          prefs.savePageApps(pageIndex, keys);
+          prefs.removeAppFromHome(key, pageIndex);
           rebuildPages();
           say(app.label + " removed from home.");
         });

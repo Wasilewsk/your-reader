@@ -91,33 +91,17 @@ public class LauncherSettingsActivity extends Activity {
 
     // Home screen
     section(list, "Home screen");
-    addToggle(list, "Your Suite page", "Show the Your Suite page before your home pages.", prefs.getSuitePage(), on -> {
+    addToggle(list, "Your Suite page", "Show the Your Suite page as page 1, before your apps.", prefs.getSuitePage(), on -> {
       prefs.setSuitePage(on);
     });
-    addStepper(
+    body(
         list,
-        "Home pages",
-        "Number of home pages after the Your Suite page.",
-        new IntValue() {
-          @Override
-          public int get() {
-            return prefs.getHomePages();
-          }
-
-          @Override
-          public void set(int value) {
-            prefs.setHomePages(value);
-          }
-        },
-        1,
-        9,
-        "pages",
-        null);
+        "Home pages are managed automatically. Apps fill a page, then a new page opens. Empty pages close, and the page slider on Home switches between all pages.");
     addToggle(list, "App labels", "Show app names under home icons.", prefs.getLabels(), on -> {
       prefs.setLabels(on);
     });
     final String[] iconNames = {"Small", "Medium", "Large"};
-    final int[] iconSizes = {44, 56, 68};
+    final int[] iconSizes = {44, 52, 60};
     addStepper(
         list,
         "Icon size",
@@ -126,10 +110,10 @@ public class LauncherSettingsActivity extends Activity {
           @Override
           public int get() {
             int size = prefs.getIconSizeDp();
-            if (size <= 48) {
+            if (size <= 46) {
               return 0;
             }
-            if (size <= 60) {
+            if (size <= 56) {
               return 1;
             }
             return 2;

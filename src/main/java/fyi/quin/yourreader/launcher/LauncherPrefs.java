@@ -9,6 +9,7 @@ import java.util.List;
 /** Saved settings for the Your Reader launcher. */
 public final class LauncherPrefs {
   public static final String NAME = "your_launcher";
+  public static final int MAX_PAGES = 20;
   private final SharedPreferences sp;
   private final Context context;
 
@@ -22,44 +23,57 @@ public final class LauncherPrefs {
   }
 
   public void ensureDefaults() {
-    if (sp.getBoolean("defaults_done", false)) {
+    boolean done = sp.getBoolean("defaults_done", false);
+    boolean layoutV2 = sp.getBoolean("layout_v2", false);
+    if (done && layoutV2) {
       return;
     }
-    List<LauncherApps.AppInfo> all = LauncherApps.loadApps(context);
-    List<LauncherApps.AppInfo> ordered = orderApps(all);
-    int pages = getHomePagesRaw();
-    int capacity = getColumnsRaw() * getRowsRaw();
-    SharedPreferences.Editor ed = sp.edit();
-    int index = 0;
-    for (int p = 0; p < pages; p++) {
-      List<String> keys = new ArrayList<>();
-      while (keys.size() < capacity && index < ordered.size()) {
-        keys.add(ordered.get(index).key);
-        index++;
+    List<LauncherApps.AppInfo> ordered = orderApps(LauncherApps.loadApps(context));
+    if (!done) {
+      List<String> dock = new ArrayList<>();
+      int dockMax = getDockMaxRaw();
+      for (LauncherApps.AppInfo app : ordered) {
+        if (dock.size() >= dockMax) {
+          break;
+        }
+        if (isPreferredDock(app)) {
+          dock.add(app.key);
+        }
       }
-      ed.putString("page_apps_" + p, join(keys));
+      for (LauncherApps.AppInfo app : ordered) {
+        if (dock.size() >= dockMax) {
+          break;
+        }
+        if (!dock.contains(app.key)) {
+          dock.add(app.key);
+        }
+      }
+      sp.edit()
+          .putString("dock_apps", join(dock))
+          .putBoolean("defaults_done", true)
+          .apply();
     }
-    List<String> dock = new ArrayList<>();
-    int dockMax = getDockMaxRaw();
+    rebuildPagesFromApps(ordered);
+    sp.edit()
+        .putBoolean("layout_v2", true)
+        .remove("home_pages")
+        .remove("last_page")
+        .apply();
+  }
+
+  /** Fills home pages with apps in order, as many pages as the grid needs. */
+  private void rebuildPagesFromApps(List<LauncherApps.AppInfo> ordered) {
+    List<List<String>> pages = new ArrayList<>();
+    int capacity = Math.max(1, getColumnsRaw() * getRowsRaw());
+    List<String> current = null;
     for (LauncherApps.AppInfo app : ordered) {
-      if (dock.size() >= dockMax) {
-        break;
+      if (current == null || current.size() >= capacity) {
+        current = new ArrayList<>();
+        pages.add(current);
       }
-      if (isPreferredDock(app)) {
-        dock.add(app.key);
-      }
+      current.add(app.key);
     }
-    for (LauncherApps.AppInfo app : ordered) {
-      if (dock.size() >= dockMax) {
-        break;
-      }
-      if (!dock.contains(app.key)) {
-        dock.add(app.key);
-      }
-    }
-    ed.putString("dock_apps", join(dock));
-    ed.putBoolean("defaults_done", true);
-    ed.apply();
+    writePagesRaw(pages);
   }
 
   private static List<LauncherApps.AppInfo> orderApps(List<LauncherApps.AppInfo> all) {
@@ -128,35 +142,215 @@ public final class LauncherPrefs {
   }
 
   // Pages
-  public int getHomePages() {
-    ensureDefaults();
-    return getHomePagesRaw();
-  }
-
-  private int getHomePagesRaw() {
-    return Math.max(1, Math.min(9, sp.getInt("home_pages", 3)));
-  }
-
-  public void setHomePages(int pages) {
-    pages = Math.max(1, Math.min(9, pages));
-    int old = getHomePages();
-    if (pages < old) {
-      List<String> moved = new ArrayList<>();
-      for (int p = pages; p < old; p++) {
-        moved.addAll(getPageApps(p));
-        sp.edit().remove("page_apps_" + p).apply();
-      }
-      if (!moved.isEmpty()) {
-        List<String> target = getPageApps(pages - 1);
-        for (String key : moved) {
-          if (!target.contains(key)) {
-            target.add(key);
-          }
-        }
-        savePageApps(pages - 1, target);
+  /** Reads the home pages in order. Empty pages are left out, and there is always one page. */
+  private List<List<String>> readPagesRaw() {
+    List<List<String>> raw = new ArrayList<>();
+    int last = 0;
+    for (int i = 0; i < MAX_PAGES; i++) {
+      List<String> page = split(sp.getString("page_apps_" + i, ""));
+      raw.add(page);
+      if (!page.isEmpty()) {
+        last = i;
       }
     }
-    sp.edit().putInt("home_pages", pages).apply();
+    List<List<String>> pages = new ArrayList<>();
+    for (int i = 0; i <= last && i < raw.size(); i++) {
+      if (!raw.get(i).isEmpty()) {
+        pages.add(new ArrayList<>(raw.get(i)));
+      }
+    }
+    if (pages.isEmpty()) {
+      pages.add(new ArrayList<>());
+    }
+    return pages;
+  }
+
+  /** Writes the home pages in order, drops empty pages, and removes pages past the end. */
+  private void writePagesRaw(List<List<String>> input) {
+    List<List<String>> pages = new ArrayList<>();
+    for (List<String> page : input) {
+      if (!page.isEmpty()) {
+        pages.add(new ArrayList<>(page));
+      }
+    }
+    if (pages.isEmpty()) {
+      pages.add(new ArrayList<>());
+    }
+    SharedPreferences.Editor ed = sp.edit();
+    for (int i = 0; i < MAX_PAGES; i++) {
+      if (i < pages.size()) {
+        ed.putString("page_apps_" + i, join(pages.get(i)));
+      } else {
+        ed.remove("page_apps_" + i);
+      }
+    }
+    ed.remove("home_pages");
+    ed.apply();
+  }
+
+  /** The number of home pages. It grows and shrinks with the apps on them. */
+  public int getHomePages() {
+    ensureDefaults();
+    return readPagesRaw().size();
+  }
+
+  public int pageCapacity() {
+    return getColumns() * getRows();
+  }
+
+  public List<String> getPageApps(int page) {
+    ensureDefaults();
+    if (page < 0 || page >= MAX_PAGES) {
+      return new ArrayList<>();
+    }
+    return split(sp.getString("page_apps_" + page, ""));
+  }
+
+  public void savePageApps(int page, List<String> keys) {
+    if (page < 0 || page >= MAX_PAGES) {
+      return;
+    }
+    sp.edit().putString("page_apps_" + page, join(keys)).apply();
+  }
+
+  public boolean isAppOnHome(String key) {
+    ensureDefaults();
+    for (List<String> page : readPagesRaw()) {
+      if (page.contains(key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Adds an app to a home page. A full page passes the app to the next page with room, and the
+   * last page opens a new page when it is full. Use a negative [preferredPage] for the first page
+   * with room, or [preferredPage] equal to the page count to open a new page when there is room.
+   *
+   * @return the page the app was added to, -1 if all pages are full, or -2 if the app is already on
+   *     a home page
+   */
+  public int addAppToHome(String key, int preferredPage) {
+    ensureDefaults();
+    if (key == null || key.isEmpty()) {
+      return -1;
+    }
+    List<List<String>> pages = readPagesRaw();
+    for (List<String> page : pages) {
+      if (page.contains(key)) {
+        return -2;
+      }
+    }
+    int capacity = pageCapacity();
+    int start = preferredPage < 0 ? 0 : preferredPage;
+    if (start >= pages.size() && start > pages.size()) {
+      while (pages.size() < start && pages.size() < MAX_PAGES) {
+        pages.add(new ArrayList<>());
+      }
+    }
+    for (int p = start; p < pages.size(); p++) {
+      if (pages.get(p).size() < capacity) {
+        pages.get(p).add(key);
+        writePagesRaw(pages);
+        return p;
+      }
+    }
+    if (pages.size() < MAX_PAGES) {
+      List<String> page = new ArrayList<>();
+      page.add(key);
+      pages.add(page);
+      writePagesRaw(pages);
+      return pages.size() - 1;
+    }
+    return -1;
+  }
+
+  public void removeAppFromHome(String key, int pageIndex) {
+    ensureDefaults();
+    List<List<String>> pages = readPagesRaw();
+    if (pageIndex >= 0 && pageIndex < pages.size()) {
+      pages.get(pageIndex).remove(key);
+    } else {
+      for (List<String> page : pages) {
+        page.remove(key);
+      }
+    }
+    writePagesRaw(pages);
+  }
+
+  /**
+   * Moves an app to the next or previous home page. Moving past the last page opens a new page
+   * when it is full and there is room for another page.
+   *
+   * @return the new page, or -1 if it could not move
+   */
+  public int moveAppAcrossPages(int fromPage, String key, int direction) {
+    ensureDefaults();
+    List<List<String>> pages = readPagesRaw();
+    if (fromPage < 0 || fromPage >= pages.size()) {
+      return -1;
+    }
+    if (!pages.get(fromPage).remove(key)) {
+      return -1;
+    }
+    int target = fromPage + direction;
+    if (target < 0) {
+      pages.get(fromPage).add(key);
+      writePagesRaw(pages);
+      return -1;
+    }
+    int capacity = pageCapacity();
+    int dest = -1;
+    if (target < pages.size()) {
+      for (int p = target; p < pages.size(); p++) {
+        if (pages.get(p).size() < capacity) {
+          dest = p;
+          break;
+        }
+      }
+    }
+    if (dest < 0 && direction > 0 && pages.size() < MAX_PAGES) {
+      pages.add(new ArrayList<>());
+      dest = pages.size() - 1;
+    }
+    if (dest < 0 && target < pages.size()) {
+      dest = target;
+    }
+    if (dest < 0) {
+      pages.get(fromPage).add(key);
+      writePagesRaw(pages);
+      return -1;
+    }
+    pages.get(dest).add(key);
+    writePagesRaw(pages);
+    List<List<String>> after = readPagesRaw();
+    for (int i = 0; i < after.size(); i++) {
+      if (after.get(i).contains(key)) {
+        return i;
+      }
+    }
+    return dest;
+  }
+
+  /** Sends every app to the pages again, keeping their order, for a new grid size. */
+  private void repackPages() {
+    List<List<String>> old = readPagesRaw();
+    List<String> all = new ArrayList<>();
+    for (List<String> page : old) {
+      all.addAll(page);
+    }
+    int capacity = Math.max(1, getColumnsRaw() * getRowsRaw());
+    List<List<String>> pages = new ArrayList<>();
+    List<String> current = null;
+    for (String key : all) {
+      if (current == null || current.size() >= capacity) {
+        current = new ArrayList<>();
+        pages.add(current);
+      }
+      current.add(key);
+    }
+    writePagesRaw(pages);
   }
 
   // Grid and look
@@ -170,7 +364,9 @@ public final class LauncherPrefs {
   }
 
   public void setColumns(int columns) {
+    ensureDefaults();
     sp.edit().putInt("columns", Math.max(3, Math.min(5, columns))).apply();
+    repackPages();
   }
 
   public int getRows() {
@@ -183,11 +379,13 @@ public final class LauncherPrefs {
   }
 
   public void setRows(int rows) {
+    ensureDefaults();
     sp.edit().putInt("rows", Math.max(3, Math.min(6, rows))).apply();
+    repackPages();
   }
 
   public int getIconSizeDp() {
-    return Math.max(40, Math.min(80, sp.getInt("icon_size", 56)));
+    return Math.max(40, Math.min(80, sp.getInt("icon_size", 48)));
   }
 
   public void setIconSizeDp(int size) {
@@ -286,16 +484,6 @@ public final class LauncherPrefs {
     sp.edit().putBoolean("dots", on).apply();
   }
 
-  // Page apps
-  public List<String> getPageApps(int page) {
-    ensureDefaults();
-    return split(sp.getString("page_apps_" + page, ""));
-  }
-
-  public void savePageApps(int page, List<String> keys) {
-    sp.edit().putString("page_apps_" + page, join(keys)).apply();
-  }
-
   // Dock
   public List<String> getDock() {
     ensureDefaults();
@@ -321,9 +509,7 @@ public final class LauncherPrefs {
   }
 
   public List<String> defaultDock() {
-    SharedPreferences.Editor keep = sp.edit();
-    keep.putBoolean("defaults_done", false);
-    keep.apply();
+    sp.edit().putBoolean("defaults_done", false).apply();
     ensureDefaults();
     return getDock();
   }
