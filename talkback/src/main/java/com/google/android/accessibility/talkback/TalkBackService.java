@@ -945,9 +945,8 @@ public class TalkBackService extends AccessibilityServiceCompat
     }
     LogUtils.d(TAG, "onUnbind start");
     final long turningOffTime = System.currentTimeMillis();
-    if (pipeline != null) {
-      pipeline.returnFeedback(
-          Performance.EVENT_ID_UNTRACKED, Feedback.sound(R.raw.screen_reader_off));
+    if (feedbackController != null) {
+      feedbackController.playAuditory(R.raw.screen_reader_off, EVENT_ID_UNTRACKED);
     }
     interruptAllFeedback(/* stopTtsSpeechCompletely= */ false);
     storeTalkBackUserUsage();
@@ -2068,8 +2067,7 @@ public class TalkBackService extends AccessibilityServiceCompat
     AppIdHandOver.onServiceConnected(this, this::refreshGestureDetection);
 
     compositor.handleEvent(Compositor.EVENT_SPOKEN_FEEDBACK_ON, talkbackOnEventId);
-    pipeline.returnFeedback(
-        Performance.EVENT_ID_UNTRACKED, Feedback.sound(R.raw.screen_reader_on));
+    feedbackController.playAuditory(R.raw.screen_reader_on, EVENT_ID_UNTRACKED);
 
     // Hides the screen after announcing that TalkBack is on, so "Screen hidden" is spoken second.
     dimScreenController.resume();
