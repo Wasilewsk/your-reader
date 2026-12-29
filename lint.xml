@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+      Your Reader's own strings are translated bit by bit by the community, and Google's source
+      releases don't translate every string into every language either, so a string that lacks a
+      translation is expected. Android falls back to English for it.
+    -->
+    <issue id="MissingTranslation" severity="ignore" />
+    <!--
+      R8 minifies the published builds, but their resources aren't shrunk, since the compositor,
+      sound themes and other code look resources up by name. Lint's quick fix for this check
+      also crashes the report (it looks for minifyEnabled in settings.gradle), failing the build.
+    -->
+    <issue id="NotShrinkingResources" severity="ignore" />
+</lint>

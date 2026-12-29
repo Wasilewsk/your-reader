@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Name of the action that pauses Your Reader, in the Your Reader menu, the gesture action list and the menu settings. [CHAR LIMIT=40] -->
+    <string name="title_pause_your_reader">暂停 Your Reader</string>
+    <!-- Summary of the Your Reader menu setting that shows the Pause Your Reader item. [CHAR LIMIT=NONE] -->
+    <string name="summary_pause_your_reader">关闭语音、手势和触摸探索，直到你恢复 Your Reader</string>
+    <!-- Keyboard shortcut that pauses Your Reader, or resumes it when it is paused. [CHAR LIMIT=40] -->
+    <string name="keycombo_menu_global_pause_your_reader">暂停或恢复 Your Reader</string>
+
+    <!-- Spoken when Your Reader pauses. [CHAR LIMIT=NONE] -->
+    <string name="your_reader_paused">Your Reader 已暂停</string>
+    <!-- Spoken when Your Reader resumes after a pause. [CHAR LIMIT=NONE] -->
+    <string name="your_reader_resumed">Your Reader 已恢复</string>
+
+    <!-- Title of the notification shown while Your Reader is paused. [CHAR LIMIT=NONE] -->
+    <string name="notification_title_your_reader_paused">Your Reader 已暂停</string>
+    <!-- Text of the notification shown while Your Reader is paused. Tapping it resumes Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="notification_message_your_reader_paused">点按以恢复</string>
+    <!-- Name of the notification channel for the notification shown while Your Reader is paused, in the app's notification settings. [CHAR LIMIT=40] -->
+    <string name="notification_channel_your_reader_paused">Your Reader 已暂停</string>
+
+    <!-- Title of the dialog that asks before pausing Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="dialog_title_pause_your_reader">暂停 Your Reader？</string>
+    <!-- Button in the dialog that pauses Your Reader. [CHAR LIMIT=20] -->
+    <string name="dialog_button_pause_your_reader">暂停</string>
+    <!-- Message of the dialog that asks before pausing Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="dialog_message_pause_your_reader">Your Reader 暂停期间不会说话或响应手势，屏幕如同没有开启屏幕阅读器。</string>
+    <!-- How to resume Your Reader when it only resumes from the notification or a shortcut. [CHAR LIMIT=NONE] -->
+    <string name="message_resume_manual">要恢复，请点按“Your Reader 已暂停”通知或快速按三下音量减。</string>
+    <string name="message_resume_screen_on">要恢复，请点按“Your Reader 已暂停”通知、快速按三下音量减，或关闭再打开屏幕。</string>
+    <string name="title_pref_resume_on_screen_on">屏幕亮起时恢复</string>
+    <string name="summary_pref_resume_on_screen_on">当 Your Reader 已暂停时</string>
+    <!-- Added to the pause dialog when a keyboard shortcut is set for pausing and resuming Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="message_resume_key_combo">你也可以按 <xliff:g id="key_combo" example="Alt + P">%1$s</xliff:g>。</string>
+
+</resources>

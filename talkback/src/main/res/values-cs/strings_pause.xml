@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="title_pause_your_reader">Pozastavit Your Reader</string>
+    <string name="summary_pause_your_reader">Vypne řeč, gesta a průzkum dotykem, dokud Your Reader znovu neobnovíte</string>
+    <string name="keycombo_menu_global_pause_your_reader">Pozastavit nebo obnovit Your Reader</string>
+    <string name="your_reader_paused">Your Reader pozastaven</string>
+    <string name="your_reader_resumed">Your Reader obnoven</string>
+    <string name="notification_title_your_reader_paused">Your Reader je pozastaven</string>
+    <string name="notification_message_your_reader_paused">Klepnutím obnovíte</string>
+    <string name="dialog_title_pause_your_reader">Pozastavit Your Reader?</string>
+    <string name="dialog_button_pause_your_reader">Pozastavit</string>
+    <string name="dialog_message_pause_your_reader">Když je Your Reader pozastaven, nemluví ani nereaguje na gesta a obrazovka funguje, jako by nebyl zapnutý žádný odečítač obrazovky.</string>
+    <string name="message_resume_manual">Pro obnovení klepněte na oznámení Your Reader je pozastaven nebo třikrát rychle stiskněte tlačítko snížení hlasitosti.</string>
+    <string name="message_resume_screen_on">Pro obnovení klepněte na oznámení Your Reader je pozastaven, třikrát rychle stiskněte tlačítko snížení hlasitosti nebo obrazovku vypněte a znovu zapněte.</string>
+    <string name="title_pref_resume_on_screen_on">Obnovit, když se zapne obrazovka</string>
+    <string name="summary_pref_resume_on_screen_on">Pokud je Your Reader pozastaven</string>
+    <string name="message_resume_key_combo">Můžete také stisknout <xliff:g id="key_combo" example="Alt + P">%1$s</xliff:g>.</string>
+</resources>

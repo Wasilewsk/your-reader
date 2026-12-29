@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Name of the action that pauses Your Reader, in the Your Reader menu, the gesture action list and the menu settings. [CHAR LIMIT=40] -->
+    <string name="title_pause_your_reader">Your Reader pausieren</string>
+    <!-- Summary of the Your Reader menu setting that shows the Pause Your Reader item. [CHAR LIMIT=NONE] -->
+    <string name="summary_pause_your_reader">Schaltet Sprache, Gesten und Tippen und Entdecken aus, bis du Your Reader fortsetzt.</string>
+    <!-- Keyboard shortcut that pauses Your Reader, or resumes it when it is paused. [CHAR LIMIT=40] -->
+    <string name="keycombo_menu_global_pause_your_reader">Your Reader pausieren oder fortsetzen</string>
+
+    <!-- Spoken when Your Reader pauses. [CHAR LIMIT=NONE] -->
+    <string name="your_reader_paused">Your Reader pausiert</string>
+    <!-- Spoken when Your Reader resumes after a pause. [CHAR LIMIT=NONE] -->
+    <string name="your_reader_resumed">Your Reader fortgesetzt</string>
+
+    <!-- Title of the notification shown while Your Reader is paused. [CHAR LIMIT=NONE] -->
+    <string name="notification_title_your_reader_paused">Your Reader ist pausiert</string>
+    <!-- Text of the notification shown while Your Reader is paused. Tapping it resumes Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="notification_message_your_reader_paused">Zum Fortsetzen tippen</string>
+    <!-- Name of the notification channel for the notification shown while Your Reader is paused, in the app's notification settings. [CHAR LIMIT=40] -->
+    <string name="notification_channel_your_reader_paused">Your Reader pausiert</string>
+
+    <!-- Title of the dialog that asks before pausing Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="dialog_title_pause_your_reader">Your Reader pausieren?</string>
+    <!-- Button in the dialog that pauses Your Reader. [CHAR LIMIT=20] -->
+    <string name="dialog_button_pause_your_reader">Pausieren</string>
+    <!-- Message of the dialog that asks before pausing Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="dialog_message_pause_your_reader">Während Your Reader pausiert ist, spricht es nicht und reagiert nicht auf Gesten. Der Bildschirm funktioniert so, als wäre kein Screenreader aktiv.</string>
+    <!-- How to resume Your Reader when it only resumes from the notification or a shortcut. [CHAR LIMIT=NONE] -->
+    <string name="message_resume_manual">Zum Fortsetzen die Benachrichtigung „Your Reader ist pausiert“ antippen oder die Leisertaste dreimal schnell drücken.</string>
+    <string name="message_resume_screen_on">Zum Fortsetzen die Benachrichtigung „Your Reader ist pausiert“ antippen, die Leisertaste dreimal schnell drücken oder den Bildschirm aus- und wieder einschalten.</string>
+    <string name="title_pref_resume_on_screen_on">Fortsetzen, wenn der Bildschirm eingeschaltet wird</string>
+    <string name="summary_pref_resume_on_screen_on">Wenn Your Reader pausiert ist</string>
+    <!-- Added to the pause dialog when a keyboard shortcut is set for pausing and resuming Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="message_resume_key_combo">Du kannst auch <xliff:g id="key_combo" example="Alt + P">%1$s</xliff:g> drücken.</string>
+
+</resources>

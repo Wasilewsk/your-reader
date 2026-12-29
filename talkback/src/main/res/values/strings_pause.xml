@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Name of the action that pauses Your Reader, in the Your Reader menu, the gesture action list and the menu settings. [CHAR LIMIT=40] -->
+    <string name="title_pause_your_reader">Pause Your Reader</string>
+    <!-- Summary of the Your Reader menu setting that shows the Pause Your Reader item. [CHAR LIMIT=NONE] -->
+    <string name="summary_pause_your_reader">Turn off speech, gestures and explore by touch until you resume Your Reader</string>
+    <!-- Keyboard shortcut that pauses Your Reader, or resumes it when it is paused. [CHAR LIMIT=40] -->
+    <string name="keycombo_menu_global_pause_your_reader">Pause or resume Your Reader</string>
+
+    <!-- Spoken when Your Reader pauses. [CHAR LIMIT=NONE] -->
+    <string name="your_reader_paused">Your Reader paused</string>
+    <!-- Spoken when Your Reader resumes after a pause. [CHAR LIMIT=NONE] -->
+    <string name="your_reader_resumed">Your Reader resumed</string>
+
+    <!-- Title of the notification shown while Your Reader is paused. [CHAR LIMIT=NONE] -->
+    <string name="notification_title_your_reader_paused">Your Reader is paused</string>
+    <!-- Text of the notification shown while Your Reader is paused. Tapping it resumes Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="notification_message_your_reader_paused">Tap to resume</string>
+    <!-- Name of the notification channel for the notification shown while Your Reader is paused, in the app's notification settings. [CHAR LIMIT=40] -->
+    <string name="notification_channel_your_reader_paused">Your Reader paused</string>
+
+    <!-- Title of the dialog that asks before pausing Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="dialog_title_pause_your_reader">Pause Your Reader?</string>
+    <!-- Button in the dialog that pauses Your Reader. [CHAR LIMIT=20] -->
+    <string name="dialog_button_pause_your_reader">Pause</string>
+    <!-- Message of the dialog that asks before pausing Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="dialog_message_pause_your_reader">While Your Reader is paused, it does not speak or respond to gestures, and the screen works as if no screen reader is on.</string>
+    <!-- How to resume Your Reader after pausing it. Shown in the dialog that asks before pausing. [CHAR LIMIT=NONE] -->
+    <string name="message_resume_manual">To resume, tap the Your Reader is paused notification or press volume down 3 times quickly.</string>
+    <!-- How to resume Your Reader when it also resumes when the screen turns on. Shown in the dialog that asks before pausing. [CHAR LIMIT=NONE] -->
+    <string name="message_resume_screen_on">To resume, tap the Your Reader is paused notification, press volume down 3 times quickly, or turn the screen off and on again.</string>
+    <!-- Advanced settings: switch that makes a paused Your Reader resume when the screen turns on. [CHAR LIMIT=NONE] -->
+    <string name="title_pref_resume_on_screen_on">Resume when the screen turns on</string>
+    <!-- Advanced settings: summary of the switch above. It says when the switch matters. [CHAR LIMIT=NONE] -->
+    <string name="summary_pref_resume_on_screen_on">If Your Reader is paused</string>
+    <!-- Added to the pause dialog when a keyboard shortcut is set for pausing and resuming Your Reader. [CHAR LIMIT=NONE] -->
+    <string name="message_resume_key_combo">You can also press <xliff:g id="key_combo" example="Alt + P">%1$s</xliff:g>.</string>
+
+</resources>

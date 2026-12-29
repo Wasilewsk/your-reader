@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+  <string name="title_pause_your_reader">Приостановить Your Reader</string>
+  <string name="summary_pause_your_reader">Отключить речь, жесты и изучение касанием до возобновления работы Your Reader</string>
+  <string name="keycombo_menu_global_pause_your_reader">Приостановить или возобновить Your Reader</string>
+  <string name="your_reader_paused">Работа Your Reader приостановлена</string>
+  <string name="your_reader_resumed">Работа Your Reader возобновлена</string>
+  <string name="notification_title_your_reader_paused">Работа Your Reader приостановлена</string>
+  <string name="notification_message_your_reader_paused">Нажмите, чтобы возобновить</string>
+  <string name="notification_channel_your_reader_paused">Приостановка Your Reader</string>
+  <string name="dialog_title_pause_your_reader">Приостановить Your Reader?</string>
+  <string name="dialog_button_pause_your_reader">Приостановить</string>
+  <string name="dialog_message_pause_your_reader">Пока работа Your Reader приостановлена, он не озвучивает текст и не реагирует на жесты. Экран работает так, как будто программа чтения с экрана отключена.</string>
+  <string name="message_resume_manual">Чтобы возобновить работу, нажмите на уведомление «Работа Your Reader приостановлена» или быстро нажмите кнопку уменьшения громкости три раза.</string>
+  <string name="message_resume_screen_on">Чтобы возобновить работу, нажмите на уведомление «Работа Your Reader приостановлена», быстро нажмите кнопку уменьшения громкости три раза или выключите и снова включите экран.</string>
+  <string name="title_pref_resume_on_screen_on">Возобновлять при включении экрана</string>
+  <string name="summary_pref_resume_on_screen_on">Если работа Your Reader приостановлена</string>
+  <string name="message_resume_key_combo">Также можно нажать <xliff:g id="key_combo" example="Alt + P">%1$s</xliff:g>.</string>
+</resources>
