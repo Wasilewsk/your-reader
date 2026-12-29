@@ -53,7 +53,7 @@ class OtherTouchExplorersTest {
   fun ownService_doesNotCount() {
     assertFalse(
       isOtherTouchExplorer(
-        "$your-reader/com.google.android.marvin.talkback.TalkBackService",
+        "$otherService/com.google.android.marvin.talkback.TalkBackService",
         FLAG_REQUEST_TOUCH_EXPLORATION_MODE,
         otherService,
       )

@@ -55,9 +55,12 @@ class ScriptSourcesListTest {
   @Test
   fun aRemovedThemeSourceStaysRemovedAndLeavesScriptSourcesAlone() {
     val themes = ScriptSource.parse("github.com/trypsynth/backtalk-themes")!!
+    val audex = ScriptSource.parse("github.com/Wasilewsk/audex-themes/tree/main/themes")!!
 
     ScriptSources.remove(context, themes, SourceKind.SOUND_THEMES)
+    assertEquals(listOf(audex.address), addresses(SourceKind.SOUND_THEMES))
 
+    ScriptSources.remove(context, audex, SourceKind.SOUND_THEMES)
     assertEquals(emptyList<String>(), addresses(SourceKind.SOUND_THEMES))
     assertEquals(listOf(default.address), addresses())
   }
