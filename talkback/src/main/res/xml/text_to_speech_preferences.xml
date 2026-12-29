@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_speech_dictionary_on_default"
+      android:key="@string/pref_speech_dictionary_on_key"
+      android:title="@string/title_pref_speech_dictionary_on" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:fragment="com.google.android.accessibility.talkback.preference.base.SpeechDictionaryFragment"
+      android:key="@string/pref_speech_dictionary_screen_key"
+      android:persistent="false"
+      android:summary="@string/summary_pref_speech_dictionary"
+      android:title="@string/title_pref_speech_dictionary" />
   <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
       android:defaultValue=""
       android:key="@string/pref_tts_engine_key"

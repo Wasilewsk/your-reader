@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_pref_speech_dictionary">Speech dictionary</string>
+    <string name="summary_pref_speech_dictionary">Change how words and symbols are spoken</string>
+    <string name="title_pref_speech_dictionary_on">Use speech dictionary</string>
+    <string name="speech_dictionary_add">Add word</string>
+    <string name="speech_dictionary_add_title">Add dictionary entry</string>
+    <string name="speech_dictionary_edit_title">Edit dictionary entry</string>
+    <string name="speech_dictionary_find">Word or symbol</string>
+    <string name="speech_dictionary_replace">Say instead</string>
+    <string name="speech_dictionary_whole_word">Whole words only</string>
+    <string name="speech_dictionary_regex">Regular expression</string>
+    <string name="speech_dictionary_delete">Delete</string>
+    <string name="speech_dictionary_find_empty">Enter a word or symbol</string>
+    <string name="speech_dictionary_bad_regex">This regular expression is not valid</string>
+    <string name="speech_dictionary_entry_exists">This text already has an entry</string>
+    <string name="speech_dictionary_not_said">%1$s is not said</string>
+    <string name="speech_dictionary_entry_summary_words">Whole words only</string>
+    <string name="speech_dictionary_entry_summary_text">Any text</string>
+    <string name="speech_dictionary_entry_summary_regex">Regular expression</string>
+</resources>

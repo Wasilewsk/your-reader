@@ -21,4 +21,5 @@
     <bool name="show_play_store">false</bool>
     <!-- Whether to skip showing tutorial in TalkBack launching. (not from user behaviors) -->
     <bool name="skip_tutorial_in_launching">false</bool>
+    <bool name="pref_speech_dictionary_on_default">true</bool>
 </resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="pref_speech_dictionary_add"
+      android:persistent="false"
+      android:title="@string/speech_dictionary_add" />
+</PreferenceScreen>

@@ -21,6 +21,7 @@ import com.google.android.accessibility.utils.ServiceStateListener;
 import com.google.android.accessibility.utils.SettingsUtils;
 import com.google.android.accessibility.utils.SharedPreferencesUtils;
 import com.google.android.accessibility.utils.output.FailoverTextToSpeech;
+import com.google.android.accessibility.utils.output.SpeechDictionary;
 import com.google.android.accessibility.utils.output.VoiceProfiles;
 import com.google.android.accessibility.utils.output.VoiceProfiles.VoiceProfile;
 import java.util.List;
@@ -63,6 +64,15 @@ public class TextToSpeechSettingsFragment extends TalkbackBaseFragment {
 
     setUpEnginePreference();
     setUpSystemTtsSettingsPreference();
+
+    Preference dictionaryOn = findPreferenceByResId(R.string.pref_speech_dictionary_on_key);
+    if (dictionaryOn != null) {
+      dictionaryOn.setOnPreferenceChangeListener(
+          (preference, newValue) -> {
+            SpeechDictionary.setEnabled(prefs, Boolean.TRUE.equals(newValue));
+            return true;
+          });
+    }
 
     setUpSeekBar(
         R.string.pref_speech_volume_seekbar_key_int,

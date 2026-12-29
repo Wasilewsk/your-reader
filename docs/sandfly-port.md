@@ -1,0 +1,79 @@
+# SandFly free feature port
+
+Your Reader keeps its own code base. Features from the public SandFly screen reader are ported here in stages. The paid SandFly Pro features are not part of this port. Your Reader's JavaScript scripts stay and keep working. SandFly's Lua scripts are added next to them.
+
+Reference: https://github.com/aaron-gh/SandFly (`master`) and its user guide in `docs/user-guide/en`.
+
+## Rules for each stage
+
+1. Port one feature group at a time.
+2. Keep existing JavaScript scripts and the `backtalk` API unchanged.
+3. Build `:assemblePhoneDebug`.
+4. Install on the test phone and check the group.
+5. Commit and push to `Wasilewsk/your-reader` `main`.
+
+## Stages
+
+### 1. Scripts (in progress)
+
+- Keep QuickJS `.js` scripts and `backtalk` API.
+- Add Lua 5.4 engine with LuaJava next to QuickJS.
+- Add Lua manifest reader and `.lua` script files.
+- Add `sf` API on Lua, mapped to Your Reader's script host.
+- Add `github.com/aaron-gh/sandfly-scripts` as a default script source.
+- Add script builder, script directory, signing, files and shared files as far as they are free features.
+- Test with official SandFly scripts: keyhub-keys, dialect-keypad, keyboard-voice-gesture, google-messages-actions, openbubbles-messages, whatsapp-messages, youtube-actions.
+
+### 2. Gestures, touch, navigation and commands
+
+- Extra gestures: rotor, edge and scrub, corners, tap-then-swipe, holds, two-finger angle, multi-part and two-stroke swipes, swipe-and-hold, pinch and spread, four-finger half-screen taps, two-finger double-tap top and bottom, triple and quadruple taps, back tap, shake.
+- Gesture profiles per app, gesture layouts, customization.
+- Touch: lift to activate, tap to activate, swipe on item, screen grid, lock touch, tap to move focus, explore by touch command, stuck touch exploration fixes.
+- Navigation: wrap around, focus in new windows, sentences control, vertical navigation, place markers, container navigation, reading order and list fixes.
+- Commands, menus, circular menu, reading controls, voice commands and macros.
+
+### 3. Speech and sound
+
+- Speed improvements and low-latency audio settings.
+- Speech dictionary and symbol dictionary.
+- Speech history.
+- Speech profiles, speech rate and pitch changes, effects, pronunciation, voice commands.
+- Verbosity, sounds, vibration, audio output and notifications sounds.
+
+### 4. Notifications
+
+- Notification rules, replacement text, notification list, quick settings, notification overview, copy and history.
+- Notification dots and counts where they differ from Your Reader.
+
+### 5. Typing, keyboards and braille
+
+- Typing options, dictation (Whisper/Parakeet/GigaAM as free features), handwriting, on-screen keyboard support.
+- Physical keyboards, keymaps for NVDA, JAWS and Orca, keyboard input and key pass-through.
+- Braille display support, braille keyboard, braille dictionary, braille display API.
+
+### 6. Web, display and system
+
+- Web reading improvements.
+- Display and touch tools.
+- Pause and turn off options.
+- Volume keys and sensors.
+- NVDA Remote.
+- Updates and help screens.
+
+### 7. Voice, AI and translation
+
+- Descriptions using the user's own API key or a local model. No paid SandFly service.
+- Translation with the user's own key or model.
+- Rich item files and shared files that these features use.
+
+### 8. Settings, profiles and backup
+
+- Settings search.
+- Profiles and backup/restore.
+- Tour, tutorial, and feature settings pages from SandFly that are free.
+
+## Current status
+
+- Added: SandFly sound themes source (`github.com/aaron-gh/sandfly-themes`).
+- Added: speech dictionary in Text-to-speech settings (whole word, any text, regular expression, on/off). App-specific and engine-specific entries are not in the screen yet.
+- Not started: script engine changes and all other stages.
