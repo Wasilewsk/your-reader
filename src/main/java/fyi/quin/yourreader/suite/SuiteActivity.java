@@ -407,8 +407,14 @@ public class SuiteActivity extends Activity {
     int statusCode =
         intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
     if (statusCode == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-      Intent confirm =
-          intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
+      Intent confirm;
+      if (Build.VERSION.SDK_INT >= 33) {
+        confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
+      } else {
+        @SuppressWarnings("deprecation")
+        Intent legacy = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+        confirm = legacy;
+      }
       if (confirm != null) {
         confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {

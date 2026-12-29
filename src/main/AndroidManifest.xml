@@ -38,12 +38,13 @@
 
     <activity
         android:name="fyi.quin.yourreader.suite.SuiteActivity"
-        android:exported="false"
+        android:exported="true"
         android:label="Your Suite"
         android:theme="@android:style/Theme.Material.Light"
         >
       <intent-filter>
         <action android:name="fyi.quin.yourreader.action.OPEN_SUITE" />
+        <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
     </activity>
 

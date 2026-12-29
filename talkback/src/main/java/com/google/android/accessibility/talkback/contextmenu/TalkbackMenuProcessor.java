@@ -716,8 +716,9 @@ public class TalkbackMenuProcessor {
         ORDER_YOUR_SUITE,
         service.getString(R.string.title_your_suite),
         node -> {
-          Intent intent = new Intent("fyi.quin.yourreader.action.OPEN_SUITE");
-          intent.setPackage(service.getPackageName());
+          Intent intent = new Intent();
+          intent.setClassName(
+              service.getPackageName(), "fyi.quin.yourreader.suite.SuiteActivity");
           intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
           try {
             service.startActivity(intent);
