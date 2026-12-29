@@ -70,6 +70,7 @@ object ScriptSources {
     listOf(
       "github.com/trypsynth/backtalk-themes",
       "github.com/Wasilewsk/audex-themes/tree/main/themes",
+      "github.com/aaron-gh/sandfly-themes",
     )
   private val GIT_SHA = Regex("[0-9a-f]{40}")
 

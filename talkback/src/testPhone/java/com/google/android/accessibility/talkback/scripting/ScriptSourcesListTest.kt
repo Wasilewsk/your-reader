@@ -47,6 +47,7 @@ class ScriptSourcesListTest {
       listOf(
         "https://github.com/trypsynth/backtalk-themes",
         "https://github.com/Wasilewsk/audex-themes/tree/main/themes",
+        "https://github.com/aaron-gh/sandfly-themes",
       ),
       addresses(SourceKind.SOUND_THEMES),
     )
@@ -58,9 +59,19 @@ class ScriptSourcesListTest {
     val audex = ScriptSource.parse("github.com/Wasilewsk/audex-themes/tree/main/themes")!!
 
     ScriptSources.remove(context, themes, SourceKind.SOUND_THEMES)
-    assertEquals(listOf(audex.address), addresses(SourceKind.SOUND_THEMES))
+    assertEquals(
+      listOf(audex.address, "https://github.com/aaron-gh/sandfly-themes"),
+      addresses(SourceKind.SOUND_THEMES),
+    )
 
     ScriptSources.remove(context, audex, SourceKind.SOUND_THEMES)
+    assertEquals(
+      listOf("https://github.com/aaron-gh/sandfly-themes"),
+      addresses(SourceKind.SOUND_THEMES),
+    )
+
+    val sandfly = ScriptSource.parse("github.com/aaron-gh/sandfly-themes")!!
+    ScriptSources.remove(context, sandfly, SourceKind.SOUND_THEMES)
     assertEquals(emptyList<String>(), addresses(SourceKind.SOUND_THEMES))
     assertEquals(listOf(default.address), addresses())
   }
