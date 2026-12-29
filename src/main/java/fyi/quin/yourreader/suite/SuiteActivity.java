@@ -21,6 +21,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -41,12 +42,12 @@ public class SuiteActivity extends Activity {
       "https://github.com/Wasilewsk/your-suite/releases/download/v1.0/";
   private static final String ACTION_INSTALL_RESULT = "fyi.quin.yourreader.action.SUITE_INSTALL";
 
-  private static final class App {
-    final String name;
-    final String description;
-    final String packageName;
-    final String activityClass;
-    final String asset;
+  public static final class App {
+    public final String name;
+    public final String description;
+    public final String packageName;
+    public final String activityClass;
+    public final String asset;
 
     App(String name, String description, String packageName, String activityClass, String asset) {
       this.name = name;
@@ -57,7 +58,7 @@ public class SuiteActivity extends Activity {
     }
   }
 
-  private static final App[] APPS = {
+  public static final App[] APPS = {
     new App(
         "Mobile Manager",
         "Change ringtones, volumes, brightness, screen timeout and auto rotate. Opens system Settings for risky actions like resetting the phone.",
@@ -477,5 +478,47 @@ public class SuiteActivity extends Activity {
   private void say(String message) {
     status.setText(message);
     status.announceForAccessibility(message);
+  }
+
+  /** Returns true if a suite app is installed on this phone. */
+  public static boolean isSuiteAppInstalled(Context context, App app) {
+    try {
+      context.getPackageManager().getPackageInfo(app.packageName, 0);
+      return true;
+    } catch (PackageManager.NameNotFoundException e) {
+      return false;
+    }
+  }
+
+  /** Opens a suite app with the AI settings from Your Reader. */
+  public static void launchSuiteApp(Context context, App app) {
+    Intent intent = new Intent();
+    intent.setClassName(app.packageName, app.activityClass);
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    intent.putExtra("ai_key", staticAiValue(context, "pref_gemini_api_key"));
+    intent.putExtra("ai_model", staticAiValue(context, "pref_gemini_model"));
+    try {
+      context.startActivity(intent);
+    } catch (Exception e) {
+      Toast.makeText(context, "Could not open " + app.name + ".", Toast.LENGTH_SHORT).show();
+    }
+  }
+
+  private static String staticAiValue(Context context, String key) {
+    try {
+      Context de = context.createDeviceProtectedStorageContext();
+      SharedPreferences prefs =
+          de.getSharedPreferences(context.getPackageName() + "_preferences", MODE_PRIVATE);
+      String value = prefs.getString(key, "");
+      if (value != null && !value.isEmpty()) {
+        return value;
+      }
+      SharedPreferences normal =
+          context.getSharedPreferences(context.getPackageName() + "_preferences", MODE_PRIVATE);
+      value = normal.getString(key, "");
+      return value == null ? "" : value;
+    } catch (Exception e) {
+      return "";
+    }
   }
 }

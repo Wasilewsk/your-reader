@@ -16,6 +16,11 @@
     <intent>
       <action android:name="android.intent.action.TTS_SERVICE" />
     </intent>
+    <!-- Apps with launcher icons, so the Your Reader launcher can list them. -->
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
     <intent>
       <action
           android:name="android.speech.RecognitionService" />
@@ -47,6 +52,54 @@
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
     </activity>
+
+    <!-- Your Reader launcher. Can be chosen as the default Home app. -->
+    <activity
+        android:name="fyi.quin.yourreader.launcher.LauncherActivity"
+        android:exported="true"
+        android:excludeFromRecents="true"
+        android:label="Home"
+        android:theme="@style/LauncherTheme"
+        >
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.HOME" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+
+    <activity
+        android:name="fyi.quin.yourreader.launcher.LauncherSettingsActivity"
+        android:exported="false"
+        android:label="Launcher settings"
+        android:theme="@style/LauncherPanelTheme"
+        />
+
+    <activity
+        android:name="fyi.quin.yourreader.launcher.HomeActionsActivity"
+        android:exported="false"
+        android:label="Home actions"
+        android:theme="@style/LauncherPanelTheme"
+        />
+
+    <activity
+        android:name="fyi.quin.yourreader.launcher.AppListActivity"
+        android:exported="false"
+        android:label="Apps"
+        android:theme="@style/LauncherPanelTheme"
+        />
+
+    <!-- Counts notifications so the launcher can show notification dots. -->
+    <service
+        android:name="fyi.quin.yourreader.launcher.NotificationDotsService"
+        android:exported="true"
+        android:label="Your Reader notification dots"
+        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+        >
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
 
   </application>
 

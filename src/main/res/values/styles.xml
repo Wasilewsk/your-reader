@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="LauncherTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
+    <item name="android:colorAccent">#FF8AB4F8</item>
+  </style>
+
+  <style name="LauncherPanelTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#FF111114</item>
+    <item name="android:statusBarColor">#FF111114</item>
+    <item name="android:navigationBarColor">#FF111114</item>
+    <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:colorAccent">#FF8AB4F8</item>
+  </style>
+</resources>
