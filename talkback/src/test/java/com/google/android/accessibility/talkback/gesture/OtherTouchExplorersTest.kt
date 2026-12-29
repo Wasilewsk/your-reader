@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class OtherTouchExplorersTest {
-  private val your-reader = "dev.your-reader"
+  private val otherService = "dev.your-reader"
 
   @Test
   fun otherServiceExploringByTouch_counts() {
@@ -37,7 +37,7 @@ class OtherTouchExplorersTest {
       isOtherTouchExplorer(
         "com.example.helper/.HelperService",
         FLAG_REQUEST_TOUCH_EXPLORATION_MODE or FLAG_REPORT_VIEW_IDS,
-        your-reader,
+        otherService,
       )
     )
   }
@@ -45,7 +45,7 @@ class OtherTouchExplorersTest {
   @Test
   fun otherServiceNotExploringByTouch_doesNotCount() {
     assertFalse(
-      isOtherTouchExplorer("com.example.helper/.HelperService", FLAG_REPORT_VIEW_IDS, your-reader)
+      isOtherTouchExplorer("com.example.helper/.HelperService", FLAG_REPORT_VIEW_IDS, otherService)
     )
   }
 
@@ -55,13 +55,13 @@ class OtherTouchExplorersTest {
       isOtherTouchExplorer(
         "$your-reader/com.google.android.marvin.talkback.TalkBackService",
         FLAG_REQUEST_TOUCH_EXPLORATION_MODE,
-        your-reader,
+        otherService,
       )
     )
   }
 
   @Test
   fun serviceWithoutId_counts() {
-    assertTrue(isOtherTouchExplorer(null, FLAG_REQUEST_TOUCH_EXPLORATION_MODE, your-reader))
+    assertTrue(isOtherTouchExplorer(null, FLAG_REQUEST_TOUCH_EXPLORATION_MODE, otherService))
   }
 }

@@ -207,7 +207,7 @@ object SoundThemes {
           }
         }
         .sortedBy { it.manifest.name.lowercase(Locale.getDefault()) }
-    return listOf(your-reader(context)) + themes
+    return listOf(yourReader(context)) + themes
   }
 
   @JvmStatic fun activeId(prefs: SharedPreferences): String = prefs.getString(PREF_ACTIVE, YOUR_READER)!!
@@ -215,11 +215,11 @@ object SoundThemes {
   /** The theme in use, or Your Reader's if the one in use is gone. */
   @JvmStatic
   fun active(context: Context, prefs: SharedPreferences): SoundTheme =
-    theme(context, activeId(prefs)) ?: your-reader(context)
+    theme(context, activeId(prefs)) ?: yourReader(context)
 
   @JvmStatic
   fun theme(context: Context, id: String): SoundTheme? =
-    if (id == YOUR_READER) your-reader(context) else read(File(themesDirectory(context), id))
+    if (id == YOUR_READER) yourReader(context) else read(File(themesDirectory(context), id))
 
   /** The key of the screen on sound, which plays only if the theme gives it a sound. */
   const val SCREEN_ON = "screen_on"
@@ -675,7 +675,7 @@ object SoundThemes {
   // ---------------------------------------------------------------------------------------------
   // Storage
 
-  private fun your-reader(context: Context): SoundTheme {
+  private fun yourReader(context: Context): SoundTheme {
     val directory = File(themesDirectory(context), YOUR_READER)
     val stored = read(directory)
     val manifest = stored?.manifest ?: SoundThemeManifest(name = YOUR_READER_NAME)
