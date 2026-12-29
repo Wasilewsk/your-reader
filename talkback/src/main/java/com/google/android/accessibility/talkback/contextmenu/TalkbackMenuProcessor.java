@@ -18,6 +18,8 @@ package com.google.android.accessibility.talkback.contextmenu;
 
 import static com.google.android.accessibility.utils.Performance.EVENT_ID_UNTRACKED;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -96,6 +98,7 @@ public class TalkbackMenuProcessor {
   private static final int ORDER_COPY_SCREEN_TREE = ORDER_INSPECT_ITEM;
   private static final int ORDER_TELL_TIME = 27;
   private static final int ORDER_APP_GESTURES = 28;
+  private static final int ORDER_YOUR_SUITE = 29;
 
   private final TalkBackService service;
   private final ActorState actorState;
@@ -197,6 +200,7 @@ public class TalkbackMenuProcessor {
         R.string.shortcut_copy_screen_tree,
         (node, say) -> ItemInspector.copyScreenTree(service, node, say));
     addAppGestures(menu);
+    addYourSuite(menu);
 
     setMenuItemShowsDialog(
         menu,
@@ -699,6 +703,28 @@ public class TalkbackMenuProcessor {
         ORDER_APP_GESTURES,
         service.getString(R.string.title_app_gestures_for, AppGestures.appLabel(service, app)),
         node -> service.startActivity(AppGestures.settingsIntent(service, app)));
+  }
+
+  private void addYourSuite(ContextMenu menu) {
+    menu.removeItem(R.id.your_suite);
+    if (FormFactorUtils.isAndroidWear() || FormFactorUtils.isAndroidXr()) {
+      return;
+    }
+    addAfterMenuCloses(
+        menu,
+        R.id.your_suite,
+        ORDER_YOUR_SUITE,
+        service.getString(R.string.title_your_suite),
+        node -> {
+          Intent intent = new Intent("fyi.quin.yourreader.action.OPEN_SUITE");
+          intent.setPackage(service.getPackageName());
+          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+          try {
+            service.startActivity(intent);
+          } catch (ActivityNotFoundException e) {
+            // The app has no Your Suite screen.
+          }
+        });
   }
 
   private void addScriptCommands(ContextMenu menu) {

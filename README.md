@@ -34,6 +34,13 @@ listed below.
     simple questions such as the time, date and battery level, and reply to greetings,
     "who are you", "how are you" and "thank you".
 
+*   **Your Suite.** The Your Reader menu has a **Your Suite** item. It lists small
+    extension apps: Mobile Manager, Your Camera, Your Calculator, Your Phone, Your Alarms
+    and Timers, Talking Clock and Your Battery. Each app is a separate APK with no icon in
+    the app list. Your Reader downloads them from
+    [Wasilewsk/your-suite](https://github.com/Wasilewsk/your-suite/releases) and opens
+    them. See [docs/your-suite.md](docs/your-suite.md).
+
 For the full feature list from the upstream project, see
 [What Your Reader adds](docs/features.md).
 

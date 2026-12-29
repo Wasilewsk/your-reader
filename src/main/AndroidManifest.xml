@@ -20,12 +20,33 @@
       <action
           android:name="android.speech.RecognitionService" />
     </intent>
+    <!-- Your Suite extension apps, so Android lets Your Reader see if they are installed. -->
+    <package android:name="fyi.quin.mobilemanager" />
+    <package android:name="fyi.quin.yourcamera" />
+    <package android:name="fyi.quin.yourcalculator" />
+    <package android:name="fyi.quin.yourphone" />
+    <package android:name="fyi.quin.youralarms" />
+    <package android:name="fyi.quin.talkingclock" />
+    <package android:name="fyi.quin.yourbattery" />
   </queries>
 
   <application
      android:name="com.google.android.accessibility.talkback.TalkBackApplication"
      android:label="@string/talkback_title"
      android:enableOnBackInvokedCallback="true"
-     />
+     >
+
+    <activity
+        android:name="fyi.quin.yourreader.suite.SuiteActivity"
+        android:exported="false"
+        android:label="Your Suite"
+        android:theme="@android:style/Theme.Material.Light"
+        >
+      <intent-filter>
+        <action android:name="fyi.quin.yourreader.action.OPEN_SUITE" />
+      </intent-filter>
+    </activity>
+
+  </application>
 
 </manifest>

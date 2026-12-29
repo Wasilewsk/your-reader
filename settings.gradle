@@ -49,3 +49,21 @@ include ':materialpreference'
 project(':materialpreference').projectDir = new File('material/preference')
 include ':materialpreferencecompose'
 project(':materialpreferencecompose').projectDir = new File('material/preference/compose')
+
+// Your Suite extension apps. Each one is a separate APK with no launcher icon, called by Your Reader.
+include ':suite:common'
+project(':suite:common').projectDir = new File('suite/common')
+include ':suite:mobilemanager'
+project(':suite:mobilemanager').projectDir = new File('suite/mobilemanager')
+include ':suite:camera'
+project(':suite:camera').projectDir = new File('suite/camera')
+include ':suite:calculator'
+project(':suite:calculator').projectDir = new File('suite/calculator')
+include ':suite:phone'
+project(':suite:phone').projectDir = new File('suite/phone')
+include ':suite:alarms'
+project(':suite:alarms').projectDir = new File('suite/alarms')
+include ':suite:talkingclock'
+project(':suite:talkingclock').projectDir = new File('suite/talkingclock')
+include ':suite:battery'
+project(':suite:battery').projectDir = new File('suite/battery')
