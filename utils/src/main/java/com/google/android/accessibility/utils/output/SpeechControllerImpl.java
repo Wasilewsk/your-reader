@@ -117,6 +117,25 @@ public class SpeechControllerImpl implements SpeechController {
 
   private static volatile @Nullable SpeechFilter speechFilter;
 
+  private static volatile @Nullable SpeechFilter dictionaryFilter;
+
+  /** Filters speech when the speech engine that will say it is known. */
+  public interface EngineSpeechFilter {
+    @Nullable CharSequence filter(CharSequence text, String engine);
+  }
+
+  private static volatile @Nullable EngineSpeechFilter engineDictionaryFilter;
+
+  /** Your Reader: sets the speech dictionary filter, applied after the script filter. */
+  public static void setDictionaryFilter(@Nullable SpeechFilter filter) {
+    dictionaryFilter = filter;
+  }
+
+  /** Your Reader: sets the speech dictionary filter for one speech engine. */
+  public static void setEngineDictionaryFilter(@Nullable EngineSpeechFilter filter) {
+    engineDictionaryFilter = filter;
+  }
+
   public static void setSpeechFilter(@Nullable SpeechFilter filter) {
     speechFilter = filter;
   }
@@ -1244,6 +1263,13 @@ public class SpeechControllerImpl implements SpeechController {
         text = filtered;
       }
     }
+    @Nullable SpeechFilter dictionary = dictionaryFilter;
+    if (dictionary != null && !TextUtils.isEmpty(text)) {
+      @Nullable CharSequence filtered = dictionary.filter(text);
+      if (filtered != null) {
+        text = filtered;
+      }
+    }
 
     if (TextUtils.isEmpty(text)
         && (earcons == null || earcons.isEmpty())
@@ -2230,7 +2256,17 @@ public class SpeechControllerImpl implements SpeechController {
     }
 
     // Prepare the engine request while keeping the original fragment text for the overlay.
-    final CharSequence speechText = iterator.prepareSpeechText(text);
+    CharSequence speechText = iterator.prepareSpeechText(text);
+    @Nullable EngineSpeechFilter engineFilter = engineDictionaryFilter;
+    if (engineFilter != null && speechText != null) {
+      @Nullable String engine = failoverTts.getCurrentEnginePackage();
+      if (engine != null) {
+        @Nullable CharSequence filtered = engineFilter.filter(speechText, engine);
+        if (filtered != null) {
+          speechText = filtered;
+        }
+      }
+    }
 
     final String logText =
         (speechText == null) ? null : String.format("\"%s\"", speechText.toString());

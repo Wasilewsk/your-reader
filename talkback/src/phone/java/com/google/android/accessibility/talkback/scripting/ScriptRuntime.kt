@@ -19,6 +19,7 @@ package com.google.android.accessibility.talkback.scripting
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.ClipboardManager
+import android.media.AudioManager
 import android.os.Handler
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
@@ -45,7 +46,7 @@ class ScriptRuntime(
   val script: InstalledScript,
   private val manager: ScriptManager,
   private val handler: Handler,
-) : QuickJs.Host {
+) : QuickJs.Host, LuaEngine.Host {
 
   private class HostCall(val permission: ScriptPermission?, val handle: (JSONObject) -> Any?)
 
@@ -68,9 +69,10 @@ class ScriptRuntime(
     get() = addedRules.values.toList() + script.manifest.rules
 
   val isLoaded: Boolean
-    get() = js?.isClosed == false
+    get() = js?.isClosed == false || lua?.isClosed == false
 
   private var js: QuickJs? = null
+  private var lua: LuaEngine? = null
   private val store = manager.store
   private val dialogs = manager.dialogs
   private val nodes = NodeBridge(script.has(PASSWORDS))
@@ -83,29 +85,53 @@ class ScriptRuntime(
   private var deadline = Long.MAX_VALUE
   private val calls: Map<String, HostCall> = hostCalls()
 
-  @Throws(QuickJsException::class)
-  fun load(prelude: String) {
+  @Throws(QuickJsException::class, LuaEngine.ScriptError::class)
+  fun load(prelude: String, luaPrelude: String) {
+    val luaMain = store.readFile(id, ScriptPackage.MAIN_LUA)
+    if (luaMain != null) {
+      val engine = LuaEngine(this).also { lua = it }
+      ScriptThread.busy {
+        timed(LOAD_LIMIT_MS, forced = true) { engine.start(luaPrelude, LUA_MEMORY_LIMIT) }
+        timed(LOAD_LIMIT_MS, forced = true) {
+          engine.runMain(luaMain.decodeToString(), ScriptPackage.MAIN_LUA)
+        }
+      }
+      return
+    }
     val runtime = QuickJs(this, MEMORY_LIMIT, STACK_LIMIT).also { js = it }
     val main =
-      store.readFile(id, ScriptPackage.MAIN) ?: throw QuickJsException("main.js is missing")
+      store.readFile(id, ScriptPackage.MAIN_JS) ?: throw QuickJsException("main.js is missing")
     ScriptThread.busy {
       timed(LOAD_LIMIT_MS) { runtime.evalScript(prelude, "prelude.js", LOAD_LIMIT_MS) }
       timed(LOAD_LIMIT_MS) {
-        runtime.evalModule(main.decodeToString(), ScriptPackage.MAIN, LOAD_LIMIT_MS)
+        runtime.evalModule(main.decodeToString(), ScriptPackage.MAIN_JS, LOAD_LIMIT_MS)
       }
     }
   }
 
   fun dispatch(type: String, data: Any?, timeLimitMs: Long = CALL_LIMIT_MS): String? {
+    val event = jsonObject("type" to type, "data" to data).toString()
+    val engine = lua?.takeUnless { it.isClosed || manager.isClosed }
+    if (engine != null) {
+      return try {
+        ScriptThread.busy { timed(timeLimitMs) { engine.dispatch(event) } }
+      } catch (e: LuaEngine.ScriptError) {
+        manager.onScriptError(this, "$type: ${e.message}", e.interrupted)
+        null
+      }
+    }
     val runtime = js?.takeUnless { it.isClosed || manager.isClosed } ?: return null
     return try {
-      val event = jsonObject("type" to type, "data" to data).toString()
-      ScriptThread.busy { timed(timeLimitMs) { runtime.call("__bt_dispatch", event, timeLimitMs) } }
+      ScriptThread.busy {
+        timed(timeLimitMs) { runtime.call("__bt_dispatch", event, timeLimitMs) }
+      }
     } catch (e: QuickJsException) {
       manager.onScriptError(this, "$type: ${e.describe()}", e.interrupted)
       null
     }
   }
+
+  override fun isOvertime(): Boolean = SystemClock.uptimeMillis() >= deadline
 
   fun notify(hook: String, data: Any?, timeLimitMs: Long = CALL_LIMIT_MS): String? =
     if (hook in hooks) dispatch(hook, data, timeLimitMs) else null
@@ -120,9 +146,15 @@ class ScriptRuntime(
 
   private fun seesApps(user: String): Boolean = !script.manifest.isGlobal || allowed(SCREEN, user)
 
-  private inline fun <T> timed(timeLimitMs: Long, block: () -> T): T {
+  private inline fun <T> timed(
+    timeLimitMs: Long,
+    forced: Boolean = false,
+    block: () -> T,
+  ): T {
     val outer = deadline
-    deadline = minOf(outer, SystemClock.uptimeMillis() + timeLimitMs)
+    deadline =
+      if (forced) SystemClock.uptimeMillis() + timeLimitMs
+      else minOf(outer, SystemClock.uptimeMillis() + timeLimitMs)
     try {
       return block()
     } finally {
@@ -138,6 +170,8 @@ class ScriptRuntime(
     fetches.clear()
     js?.close()
     js = null
+    lua?.close()
+    lua = null
   }
 
   fun appliesTo(packageName: String?): Boolean = script.manifest.runsIn(packageName)
@@ -160,7 +194,9 @@ class ScriptRuntime(
     }
   }
 
-  override fun loadModule(name: String): ByteArray? = store.readFile(id, name)
+  override fun loadModule(name: String): ByteArray? =
+    if (name.startsWith("/") || name.split('/').any { it == ".." || it.isEmpty() }) null
+    else store.readFile(id, name)
 
   override fun onUnhandledError(error: QuickJsException) {
     manager.onScriptError(this, error.describe(), interrupted = false)
@@ -367,6 +403,15 @@ class ScriptRuntime(
       }
       promise { settle -> manager.feedback.openUrl(url) { settle(true, it) } }
     }
+    on("clock") { SystemClock.uptimeMillis().toDouble() }
+    on("device.volume") { args -> volumeInfo(streamOf(args.optString("stream"))) }
+    on("device.setVolume", SYSTEM) { args ->
+      val stream = streamOf(args.optString("stream"))
+      val audio = manager.service.getSystemService(AudioManager::class.java)
+      val level =
+        args.optInt("level").coerceIn(audio.getStreamMinVolume(stream), audio.getStreamMaxVolume(stream))
+      audio.setStreamVolume(stream, level, 0)
+    }
     on("device.battery") { manager.feedback.battery() }
     on("device.screenOn") { manager.feedback.screenOn() }
     on("device.isRinging") { manager.feedback.isRinging() }
@@ -540,6 +585,34 @@ class ScriptRuntime(
       node.performAction(NodeBridge.actionId(node, action))
     }
 
+  private fun streamOf(name: String): Int =
+    when (name) {
+      "media",
+      "music" -> AudioManager.STREAM_MUSIC
+      "ring",
+      "ringtone" -> AudioManager.STREAM_RING
+      "notification" -> AudioManager.STREAM_NOTIFICATION
+      "alarm" -> AudioManager.STREAM_ALARM
+      "call",
+      "voiceCall" -> AudioManager.STREAM_VOICE_CALL
+      "system" -> AudioManager.STREAM_SYSTEM
+      "accessibility" -> AudioManager.STREAM_ACCESSIBILITY
+      else -> apiError("Unknown volume stream $name")
+    }
+
+  private fun volumeInfo(stream: Int): JSONObject {
+    val audio = manager.service.getSystemService(AudioManager::class.java)
+    val min = audio.getStreamMinVolume(stream)
+    val max = audio.getStreamMaxVolume(stream)
+    val level = audio.getStreamVolume(stream)
+    return jsonObject(
+      "level" to level,
+      "min" to min,
+      "max" to max,
+      "percent" to if (max > min) ((level - min) * 100 / (max - min)) else 0,
+    )
+  }
+
   private fun windowType(type: Int): String =
     when (type) {
       AccessibilityWindowInfo.TYPE_APPLICATION -> "app"
@@ -582,6 +655,7 @@ class ScriptRuntime(
     const val LOAD_LIMIT_MS = 2000L
     const val CALL_LIMIT_MS = 2000L
     private const val MEMORY_LIMIT = 32L * 1024 * 1024
+    private const val LUA_MEMORY_LIMIT = 32L * 1024 * 1024
     private const val STACK_LIMIT = 512L * 1024
     private const val MAX_FIND = 200
     private const val MAX_KEY_LENGTH = 200

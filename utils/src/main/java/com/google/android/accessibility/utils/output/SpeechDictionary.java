@@ -23,8 +23,10 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -38,7 +40,12 @@ import org.json.JSONObject;
  *
  * <p>Entries apply in order, each to the text the one before it left. The replaced text keeps the
  * spans of the text around it, such as its language. An entry can match whole words only, or be a
- * regular expression. Entries for one app are stored but only apply when the app is known.
+ * regular expression. An entry can apply only in one app, only with one speech engine, or both.
+ *
+ * <p>An entry for one speech engine is used only when that engine says the text, and then in place
+ * of the entries for all engines that find the same text. Entries for all engines apply to the
+ * whole text before it is spoken; those for one engine, and those for all engines that one
+ * replaces, apply later, to each part of the text as the engine that says it gets it.
  */
 public final class SpeechDictionary {
 
@@ -51,8 +58,18 @@ public final class SpeechDictionary {
   private static final int MAX_REGEX_SUBJECT = 5000;
 
   private static final String KEY_APP = "app";
+  private static final String KEY_ENGINE = "engine";
 
   @Nullable private static volatile List<Entry> entries = Collections.emptyList();
+
+  // The package of the window shown last.
+  private static volatile String app = "";
+
+  private static volatile String ownPackage = "";
+
+  // Whether one of the dictionary screens is shown, where Your Reader's own windows are left as
+  // they are, so that the entries are read as written.
+  private static volatile boolean dictionaryScreenShown = false;
 
   private SpeechDictionary() {}
 
@@ -62,19 +79,36 @@ public final class SpeechDictionary {
     public final String replace;
     public final boolean regex;
     public final boolean wholeWord;
+
+    /** The package this entry applies in, or empty for every app. */
     public final String app;
+
+    /** The speech engine package this entry applies with, or empty for every engine. */
+    public final String engine;
+
     private final @Nullable Pattern pattern;
 
     public Entry(String find, String replace, boolean regex, boolean wholeWord) {
-      this(find, replace, regex, wholeWord, "");
+      this(find, replace, regex, wholeWord, "", "");
     }
 
     public Entry(String find, String replace, boolean regex, boolean wholeWord, String app) {
+      this(find, replace, regex, wholeWord, app, "");
+    }
+
+    public Entry(
+        String find,
+        String replace,
+        boolean regex,
+        boolean wholeWord,
+        String app,
+        String engine) {
       this.find = find;
       this.replace = replace;
       this.regex = regex;
       this.wholeWord = wholeWord;
       this.app = app == null ? "" : app;
+      this.engine = engine == null ? "" : engine;
       this.pattern = buildPattern(find, regex, wholeWord);
     }
 
@@ -93,6 +127,9 @@ public final class SpeechDictionary {
       if (!app.isEmpty()) {
         json.put(KEY_APP, app);
       }
+      if (!engine.isEmpty()) {
+        json.put(KEY_ENGINE, engine);
+      }
       return json;
     }
 
@@ -102,7 +139,8 @@ public final class SpeechDictionary {
           json.optString("replace"),
           json.optBoolean("regex"),
           json.optBoolean("word", true),
-          json.optString(KEY_APP));
+          json.optString(KEY_APP),
+          json.optString(KEY_ENGINE));
     }
   }
 
@@ -127,6 +165,7 @@ public final class SpeechDictionary {
 
   /** Reads the dictionary and applies it to speech. */
   public static void load(Context context, SharedPreferences prefs) {
+    ownPackage = context.getPackageName();
     load(prefs);
   }
 
@@ -141,12 +180,42 @@ public final class SpeechDictionary {
     SpeechControllerImpl.SpeechFilter filter =
         entries.isEmpty() ? null : SpeechDictionary::apply;
     SpeechControllerImpl.setDictionaryFilter(filter);
+    boolean hasEngineEntries = false;
+    for (Entry entry : entries) {
+      if (!entry.engine.isEmpty()) {
+        hasEngineEntries = true;
+        break;
+      }
+    }
+    SpeechControllerImpl.EngineSpeechFilter engineFilter =
+        hasEngineEntries ? SpeechDictionary::applyForEngine : null;
+    SpeechControllerImpl.setEngineDictionaryFilter(engineFilter);
   }
 
   /** Turns the dictionary on or off and applies the change to speech at once. */
   public static void setEnabled(SharedPreferences prefs, boolean enabled) {
     prefs.edit().putBoolean(ON_KEY, enabled).apply();
     setEntries(enabled ? read(prefs) : Collections.emptyList());
+  }
+
+  /** Notes the app whose window is shown, for the entries of one app. */
+  public static void onWindowShown(@Nullable CharSequence packageName) {
+    String shown = packageName == null ? "" : packageName.toString();
+    if (!shown.equals(app)) {
+      app = shown;
+    }
+  }
+
+  /**
+   * Sets whether a speech dictionary screen is shown: true from its onStart, false from its onStop.
+   */
+  public static void setDictionaryScreenShown(boolean shown) {
+    dictionaryScreenShown = shown;
+  }
+
+  private static boolean appliesInCurrentApp() {
+    String current = app;
+    return !current.equals(ownPackage) || !dictionaryScreenShown;
   }
 
   /** Reads the entries saved in [prefs]. */
@@ -160,21 +229,90 @@ public final class SpeechDictionary {
     load(prefs);
   }
 
-  /** Returns [text] with the entries applied, or null when none changed it. */
+  /**
+   * Returns [text] with the entries for all engines applied, or null when none changed it. Those
+   * that an entry for one engine replaces are left for {@link #applyForEngine}.
+   */
   @Nullable
   public static CharSequence apply(CharSequence text) {
     List<Entry> current = entries;
-    if (current == null || current.isEmpty()) {
+    if (current == null || current.isEmpty() || !appliesInCurrentApp()) {
       return null;
     }
-    return applyEntries(text, current);
+    return applyInternal(text, current, app, null);
+  }
+
+  /**
+   * Returns [text], about to be said by speech engine [engine], with the entries for that engine
+   * applied, and the entries for all engines that entries for other engines replace; or null when
+   * none changed it.
+   */
+  @Nullable
+  public static CharSequence applyForEngine(CharSequence text, String engine) {
+    List<Entry> current = entries;
+    if (current == null || current.isEmpty() || !appliesInCurrentApp()) {
+      return null;
+    }
+    return applyInternal(text, current, app, engine);
+  }
+
+  /** For tests: applies [list] in [app] with no engine yet. */
+  @Nullable
+  static CharSequence applyEntries(CharSequence text, List<Entry> list) {
+    return applyInternal(text, list, "", null);
   }
 
   @Nullable
-  static CharSequence applyEntries(CharSequence text, List<Entry> list) {
-    SpannableStringBuilder builder = null;
+  static CharSequence applyInternal(
+      CharSequence text, List<Entry> list, String currentApp, @Nullable String engine) {
+    String currentAppName = currentApp == null ? "" : currentApp;
+    List<Entry> inApp = new ArrayList<>();
     for (Entry entry : list) {
-      if (!entry.isValid() || !entry.app.isEmpty()) {
+      if (entry.app.isEmpty() || entry.app.equals(currentAppName)) {
+        inApp.add(entry);
+      }
+    }
+
+    // What the entries for one engine find, so that the entries for all engines that find the same
+    // are replaced. Most dictionaries have none.
+    Set<String> forSomeEngine = new HashSet<>();
+    for (Entry entry : inApp) {
+      if (!entry.engine.isEmpty()) {
+        forSomeEngine.add(findKey(entry));
+      }
+    }
+    if (engine != null && forSomeEngine.isEmpty()) {
+      return null;
+    }
+    Set<String> forThisEngine = new HashSet<>();
+    if (engine != null) {
+      for (Entry entry : inApp) {
+        if (entry.engine.equals(engine)) {
+          forThisEngine.add(findKey(entry));
+        }
+      }
+    }
+
+    List<Entry> used = new ArrayList<>();
+    for (Entry entry : inApp) {
+      if (engine == null) {
+        if (entry.engine.isEmpty()
+            && (forSomeEngine.isEmpty() || !forSomeEngine.contains(findKey(entry)))) {
+          used.add(entry);
+        }
+      } else if (entry.engine.isEmpty()) {
+        String key = findKey(entry);
+        if (forSomeEngine.contains(key) && !forThisEngine.contains(key)) {
+          used.add(entry);
+        }
+      } else if (entry.engine.equals(engine)) {
+        used.add(entry);
+      }
+    }
+
+    SpannableStringBuilder builder = null;
+    for (Entry entry : used) {
+      if (!entry.isValid()) {
         continue;
       }
       CharSequence current = builder == null ? text : builder;
@@ -222,8 +360,7 @@ public final class SpeechDictionary {
           // An empty match would add text without moving forward.
           continue;
         }
-        String with =
-            entry.regex ? entry.replace : Matcher.quoteReplacement(entry.replace);
+        String with = entry.regex ? entry.replace : Matcher.quoteReplacement(entry.replace);
         StringBuffer buffer = new StringBuffer();
         matcher.appendReplacement(buffer, with);
         changes.add(

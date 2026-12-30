@@ -5,8 +5,13 @@ autoValue = "1.11.1"
 compose = "1.13.1"
 wearCompose = "1.7.2"
 activity = "1.13.1"
+luajava = "4.1.0"
 
 [libraries]
+# Lua scripts
+luajava = { module = "party.iroiro.luajava:luajava", version.ref = "luajava" }
+luajava-lua54 = { module = "party.iroiro.luajava:lua54", version.ref = "luajava" }
+
 # Google common
 mlkit-text-recognition = "com.google.android.gms:play-services-mlkit-text-recognition:19.0.2"
 # The same API with the model in the APK, for phones without Google Play services.

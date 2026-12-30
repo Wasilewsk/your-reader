@@ -57,6 +57,9 @@ class ScriptManager(
   private val prelude by lazy {
     service.assets.open(PRELUDE_ASSET).use { it.readBytes().decodeToString() }
   }
+  private val luaPrelude by lazy {
+    service.assets.open(LUA_PRELUDE_ASSET).use { it.readBytes().decodeToString() }
+  }
   private var layer: ScriptInput.Keys? = null
   private var layerTime = 0L
   private var lastApp: JSONObject? = null
@@ -459,9 +462,11 @@ class ScriptManager(
   private fun load(script: InstalledScript, info: JSONObject) {
     val runtime = ScriptRuntime(script, this, scriptHandler)
     try {
-      runtime.load(prelude)
+      runtime.load(prelude, luaPrelude)
     } catch (e: QuickJsException) {
       return failLoading(runtime, e.describe(), e.interrupted)
+    } catch (e: LuaEngine.ScriptError) {
+      return failLoading(runtime, e.message.orEmpty(), e.interrupted)
     } catch (e: RuntimeException) {
       return failLoading(runtime, e.toString(), interrupted = false)
     }
@@ -565,6 +570,7 @@ class ScriptManager(
 
   private companion object {
     const val PRELUDE_ASSET = "scripting/prelude.js"
+    const val LUA_PRELUDE_ASSET = "scripting/prelude.lua"
     const val UNLOAD_LIMIT_MS = 250L
     const val WINDOWS_DEBOUNCE_MS = 100L
     const val LAYER_TIMEOUT_MS = 3000L

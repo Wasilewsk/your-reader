@@ -43,7 +43,7 @@ data class SourcePage(val scripts: List<SourceScript>, val count: Int, val next:
 
 /** What the files of a source are. Each kind has a list of sources of its own. */
 enum class SourceKind(val prefs: String, private val extensions: List<String>) {
-  SCRIPTS("script_sources", listOf(".js", ".zip")),
+  SCRIPTS("script_sources", listOf(".js", ".lua", ".zip")),
   SOUND_THEMES("sound_theme_sources", listOf(".zip", ".audextheme"));
 
   fun lists(file: String): Boolean = extensions.any { file.endsWith(it, ignoreCase = true) }
@@ -65,7 +65,8 @@ object ScriptSources {
   private const val MAX_LISTING_BYTES = 8 * 1024 * 1024
   private const val MAX_PAGES = 5
   private const val MAX_SCRIPTS = 200
-  private val DEFAULT_SCRIPT_SOURCES = listOf("github.com/trypsynth/backtalk-scripts")
+  private val DEFAULT_SCRIPT_SOURCES =
+    listOf("github.com/trypsynth/backtalk-scripts", "github.com/aaron-gh/sandfly-scripts")
   private val DEFAULT_SOUND_THEME_SOURCES =
     listOf(
       "github.com/trypsynth/backtalk-themes",

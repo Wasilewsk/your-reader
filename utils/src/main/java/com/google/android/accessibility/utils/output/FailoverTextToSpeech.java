@@ -585,6 +585,11 @@ public class FailoverTextToSpeech {
     return TextToSpeechUtils.getLabelForEngine(context, ttsEngine);
   }
 
+  /** The package name of the speech engine in use, or null before one is ready. */
+  public @Nullable String getCurrentEnginePackage() {
+    return ttsEngine;
+  }
+
   public static List<String> getInstalledTtsEngines(PackageManager pm) {
     List<String> engines = new ArrayList<>();
     TextToSpeechUtils.reloadInstalledTtsEngines(pm, engines);

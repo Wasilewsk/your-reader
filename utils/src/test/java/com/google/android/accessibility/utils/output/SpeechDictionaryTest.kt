@@ -73,14 +73,57 @@ class SpeechDictionaryTest {
   }
 
   @Test
+  fun appScoping_onlyAppliesInItsApp() {
+    val entries = listOf(SpeechDictionary.Entry("cat", "dog", false, true, "com.app"))
+    assertNull(SpeechDictionary.applyInternal("cat", entries, "com.other", null))
+    assertEquals(
+      "dog",
+      SpeechDictionary.applyInternal("cat", entries, "com.app", null).toString(),
+    )
+  }
+
+  @Test
+  fun engineEntry_replacesAllEngineEntryForItsEngineOnly() {
+    val entries =
+      listOf(
+        SpeechDictionary.Entry("cat", "dog", false, true),
+        SpeechDictionary.Entry("cat", "bird", false, true, "", "com.engine"),
+      )
+    // The all-engine entry waits for the engine pass because one engine has its own entry.
+    assertNull(SpeechDictionary.applyInternal("cat", entries, "", null))
+    assertEquals(
+      "bird",
+      SpeechDictionary.applyInternal("cat", entries, "", "com.engine").toString(),
+    )
+    assertEquals(
+      "dog",
+      SpeechDictionary.applyInternal("cat", entries, "", "com.other").toString(),
+    )
+  }
+
+  @Test
+  fun appAndEngineScoping_combine() {
+    val entries =
+      listOf(SpeechDictionary.Entry("cat", "dog", false, true, "com.app", "com.engine"))
+    assertNull(SpeechDictionary.applyInternal("cat", entries, "com.other", "com.engine"))
+    assertNull(SpeechDictionary.applyInternal("cat", entries, "com.app", "com.other"))
+    assertEquals(
+      "dog",
+      SpeechDictionary.applyInternal("cat", entries, "com.app", "com.engine").toString(),
+    )
+  }
+
+  @Test
   fun json_roundTrip() {
     val entries =
       listOf(
         SpeechDictionary.Entry("a\"b", "c", true, false),
-        SpeechDictionary.Entry("word", "", false, true),
+        SpeechDictionary.Entry("word", "", false, true, "com.app", "com.engine"),
       )
     val restored = SpeechDictionary.fromJson(SpeechDictionary.toJson(entries))
     assertEquals(2, restored.size)
+    assertEquals("com.app", restored[1].app)
+    assertEquals("com.engine", restored[1].engine)
     assertEquals("a\"b", restored[0].find)
     assertEquals("c", restored[0].replace)
     assertTrue(restored[0].regex)

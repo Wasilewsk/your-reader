@@ -102,6 +102,9 @@ interface ScriptHost {
   /** The newest lines of a script's log, for the dump over adb. */
   fun logForDevelopment(id: String): String = "Scripts aren't running."
 
+  /** Removes an installed script and its data, for the dump over adb. */
+  fun removeForDevelopment(id: String): String = "Scripts aren't running."
+
   fun shutdown()
 }
 
@@ -315,6 +318,10 @@ object Scripts {
   @JvmStatic
   fun logForDevelopment(id: String): String =
     host?.logForDevelopment(id) ?: "Scripts don't run on this device."
+
+  @JvmStatic
+  fun removeForDevelopment(id: String): String =
+    host?.removeForDevelopment(id) ?: "Scripts don't run on this device."
 
   private fun group(node: AccessibilityNodeInfoCompat): NodeRule? =
     rule(node, RuleAspect.GROUP)?.takeIf { it.group }

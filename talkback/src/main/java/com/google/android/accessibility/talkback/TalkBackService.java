@@ -1152,6 +1152,9 @@ public class TalkBackService extends AccessibilityServiceCompat
 
   @Override
   public void onAccessibilityEvent(AccessibilityEvent event) {
+    if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+      SpeechDictionary.onWindowShown(event.getPackageName());
+    }
     if (screenOnSpeechSuppression != null) {
       screenOnSpeechSuppression.onAccessibilityEvent(event);
     }
@@ -4906,6 +4909,7 @@ public class TalkBackService extends AccessibilityServiceCompat
   private static final String DUMP_ARG_SCREEN_TREE = "screen-tree";
   private static final String DUMP_ARG_SCRIPT_LOAD = "script-load";
   private static final String DUMP_ARG_SCRIPT_LOG = "script-log";
+  private static final String DUMP_ARG_SCRIPT_REMOVE = "script-remove";
 
   @Override
   protected void dump(FileDescriptor fd, PrintWriter writer, String[] args) {
@@ -4926,6 +4930,10 @@ public class TalkBackService extends AccessibilityServiceCompat
     }
     if (args != null && args.length == 2 && DUMP_ARG_SCRIPT_LOG.equals(args[0])) {
       writer.println(Scripts.logForDevelopment(args[1]));
+      return;
+    }
+    if (args != null && args.length == 2 && DUMP_ARG_SCRIPT_REMOVE.equals(args[0])) {
+      writer.println(Scripts.removeForDevelopment(args[1]));
       return;
     }
     super.dump(fd, writer, args);

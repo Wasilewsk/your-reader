@@ -17,3 +17,9 @@
 # WorkManager's old Room keeps the class but not the constructor, so newer R8 removes it and
 # BackTalk crashes on startup.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# LuaJava loads JuaAPI and the native method tables by name from JNI. Its AAR has no R8 rules.
+-keep class party.iroiro.luajava.** { *; }
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
+}

@@ -31,6 +31,7 @@ import org.robolectric.annotation.Config
 class ScriptSourcesListTest {
   private val context: Context = RuntimeEnvironment.getApplication()
   private val default = ScriptSource.parse("github.com/trypsynth/backtalk-scripts")!!
+  private val sandfly = ScriptSource.parse("github.com/aaron-gh/sandfly-scripts")!!
   private val other = ScriptSource.parse("github.com/a/b")!!
 
   private fun addresses(kind: SourceKind = SourceKind.SCRIPTS) =
@@ -38,7 +39,7 @@ class ScriptSourcesListTest {
 
   @Test
   fun scriptSourcesStartWithYourReaderScripts() {
-    assertEquals(listOf(default.address), addresses())
+    assertEquals(listOf(default.address, sandfly.address), addresses())
   }
 
   @Test
@@ -73,26 +74,27 @@ class ScriptSourcesListTest {
     val sandfly = ScriptSource.parse("github.com/aaron-gh/sandfly-themes")!!
     ScriptSources.remove(context, sandfly, SourceKind.SOUND_THEMES)
     assertEquals(emptyList<String>(), addresses(SourceKind.SOUND_THEMES))
-    assertEquals(listOf(default.address), addresses())
+    assertEquals(listOf(default.address, this.sandfly.address), addresses())
   }
 
   @Test
   fun addingAnotherSourceKeepsTheDefault() {
     assertTrue(ScriptSources.add(context, other))
 
-    assertEquals(listOf(default.address, other.address), addresses())
+    assertEquals(listOf(default.address, sandfly.address, other.address), addresses())
   }
 
   @Test
   fun theDefaultCountsAsAlreadyAdded() {
     assertFalse(ScriptSources.add(context, default))
+    assertFalse(ScriptSources.add(context, sandfly))
   }
 
   @Test
   fun aRemovedDefaultStaysRemoved() {
     ScriptSources.remove(context, default)
 
-    assertEquals(emptyList<String>(), addresses())
+    assertEquals(listOf(sandfly.address), addresses())
   }
 
   @Test
@@ -100,6 +102,6 @@ class ScriptSourcesListTest {
     ScriptSources.remove(context, default)
     ScriptSources.add(context, other)
 
-    assertEquals(listOf(other.address), addresses())
+    assertEquals(listOf(sandfly.address, other.address), addresses())
   }
 }

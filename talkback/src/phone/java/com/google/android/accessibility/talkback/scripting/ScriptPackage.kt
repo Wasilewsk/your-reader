@@ -22,10 +22,19 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 
-class ScriptPackage(val files: Map<String, ByteArray>, val manifest: ScriptManifest) {
+class ScriptPackage(
+  val files: Map<String, ByteArray>,
+  val manifest: ScriptManifest,
+  val main: String = MAIN_JS,
+) {
+
+  val isLua: Boolean
+    get() = main == MAIN_LUA
 
   companion object {
     const val MAIN = "main.js"
+    const val MAIN_JS = "main.js"
+    const val MAIN_LUA = "main.lua"
     /** The most a .zip file can be, and the most its files can be together once unpacked. */
     const val MAX_BYTES = 5 * 1024 * 1024
 
@@ -38,10 +47,29 @@ class ScriptPackage(val files: Map<String, ByteArray>, val manifest: ScriptManif
       manifestCheck(bytes.size <= if (zip) MAX_BYTES else MAX_JS_BYTES) {
         if (zip) "The zip is larger than 5 MB" else "The script is larger than 1 MB"
       }
-      val files = if (zip) unzip(bytes) else mapOf(MAIN to bytes)
-      val main = files[MAIN] ?: manifestError("The zip has no main.js")
-      return ScriptPackage(files, ScriptManifest.parse(ManifestReader.read(main.decodeToString())))
+      val files =
+        if (zip) {
+          unzip(bytes)
+        } else {
+          val text = bytes.decodeToString()
+          val mainFile = if (isLuaSource(text)) MAIN_LUA else MAIN_JS
+          mapOf(mainFile to bytes)
+        }
+      val main =
+        when {
+          files.containsKey(MAIN_JS) -> MAIN_JS
+          files.containsKey(MAIN_LUA) -> MAIN_LUA
+          else -> manifestError("The script has no main.js or main.lua")
+        }
+      val source = files.getValue(main).decodeToString()
+      val manifestJson =
+        if (main == MAIN_LUA) LuaManifestReader.read(source) else ManifestReader.read(source)
+      return ScriptPackage(files, ScriptManifest.parse(manifestJson), main)
     }
+
+    /** Whether a single script file is a Lua script by its manifest line. */
+    fun isLuaSource(source: String): Boolean =
+      Regex("(?m)^\\s*local\\s+manifest\\s*=\\s*\\{").containsMatchIn(source.take(64 * 1024))
 
     /** The most a file can be, by its name: a .zip, or otherwise a .js. */
     fun maxBytesOf(fileName: String): Int =
@@ -72,10 +100,13 @@ class ScriptPackage(val files: Map<String, ByteArray>, val manifest: ScriptManif
           entries[name] = content
         }
       }
-      if (MAIN in entries) return entries
+      if (MAIN_JS in entries || MAIN_LUA in entries) return entries
       val folder = entries.keys.map { it.substringBefore('/', "") }.toSet().singleOrNull()
-      manifestCheck(!folder.isNullOrEmpty() && "$folder/$MAIN" in entries) {
-        "The zip has no main.js"
+      manifestCheck(
+        !folder.isNullOrEmpty() &&
+          ("$folder/$MAIN_JS" in entries || "$folder/$MAIN_LUA" in entries)
+      ) {
+        "The zip has no main.js or main.lua"
       }
       return entries.mapKeys { it.key.removePrefix("$folder/") }
     }

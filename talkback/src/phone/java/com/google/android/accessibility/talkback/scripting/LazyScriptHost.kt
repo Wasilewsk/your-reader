@@ -119,6 +119,12 @@ class LazyScriptHost(
     ScriptLog.entries(id).take(MAX_LOG_LINES).joinToString("\n") { "${it.level} ${it.message}" }
       .ifEmpty { "The log of $id is empty." }
 
+  override fun removeForDevelopment(id: String): String {
+    if (store.find(id) == null) return "No script $id is installed."
+    store.remove(id)
+    return "Removed $id."
+  }
+
   override fun shutdown() {
     closed = true
     store.removeListener(this)

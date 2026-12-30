@@ -17,11 +17,15 @@
 package com.google.android.accessibility.talkback.preference.base;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.text.InputType;
-import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -32,10 +36,14 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.utils.SharedPreferencesUtils;
+import com.google.android.accessibility.utils.output.FailoverTextToSpeech;
 import com.google.android.accessibility.utils.output.SpeechDictionary;
 import com.google.android.accessibility.utils.output.SpeechDictionary.Entry;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Settings > Text-to-speech > Speech dictionary: entries that change how words and symbols are
@@ -49,6 +57,18 @@ public class SpeechDictionaryFragment extends TalkbackBaseFragment {
 
   public SpeechDictionaryFragment() {
     super(R.xml.speech_dictionary_preferences);
+  }
+
+  @Override
+  public void onStart() {
+    super.onStart();
+    SpeechDictionary.setDictionaryScreenShown(true);
+  }
+
+  @Override
+  public void onStop() {
+    SpeechDictionary.setDictionaryScreenShown(false);
+    super.onStop();
   }
 
   @Override
@@ -125,13 +145,137 @@ public class SpeechDictionaryFragment extends TalkbackBaseFragment {
   }
 
   private String entrySummary(Entry entry) {
-    if (entry.regex) {
-      return getString(R.string.speech_dictionary_entry_summary_regex);
+    String summary =
+        getString(
+            entry.regex
+                ? R.string.speech_dictionary_entry_summary_regex
+                : entry.wholeWord
+                    ? R.string.speech_dictionary_entry_summary_words
+                    : R.string.speech_dictionary_entry_summary_text);
+    if (!entry.app.isEmpty()) {
+      summary +=
+          ", "
+              + getString(
+                  R.string.speech_dictionary_only_in_app,
+                  appLabel(requireContext(), entry.app));
     }
-    return getString(
-        entry.wholeWord
-            ? R.string.speech_dictionary_entry_summary_words
-            : R.string.speech_dictionary_entry_summary_text);
+    if (!entry.engine.isEmpty()) {
+      summary +=
+          ", "
+              + getString(
+                  R.string.speech_dictionary_only_with_engine,
+                  FailoverTextToSpeech.getEngineDisplayName(requireContext(), entry.engine));
+    }
+    return summary;
+  }
+
+  private static String appLabel(Context context, String packageName) {
+    if (packageName.isEmpty()) {
+      return context.getString(R.string.speech_dictionary_all_apps);
+    }
+    try {
+      PackageManager pm = context.getPackageManager();
+      ApplicationInfo info = pm.getApplicationInfo(packageName, 0);
+      CharSequence label = info.loadLabel(pm);
+      if (label != null && label.length() > 0) {
+        return label.toString();
+      }
+    } catch (PackageManager.NameNotFoundException e) {
+      // The app is gone. Show its package name.
+    }
+    return packageName;
+  }
+
+  private static final class Choice {
+    final String value;
+    final String label;
+
+    Choice(String value, String label) {
+      this.value = value;
+      this.label = label;
+    }
+  }
+
+  private List<Choice> appChoices(List<Entry> entries) {
+    Context context = requireContext();
+    Map<String, String> labels = new LinkedHashMap<>();
+    PackageManager pm = context.getPackageManager();
+    Intent launcher = new Intent(Intent.ACTION_MAIN);
+    launcher.addCategory(Intent.CATEGORY_LAUNCHER);
+    for (ResolveInfo info : pm.queryIntentActivities(launcher, 0)) {
+      String pkg = info.activityInfo.packageName;
+      if (!labels.containsKey(pkg)) {
+        CharSequence label = info.loadLabel(pm);
+        labels.put(pkg, label == null || label.length() == 0 ? pkg : label.toString());
+      }
+    }
+    for (Entry entry : entries) {
+      if (!entry.app.isEmpty() && !labels.containsKey(entry.app)) {
+        labels.put(entry.app, appLabel(context, entry.app));
+      }
+    }
+    List<Choice> choices = new ArrayList<>();
+    choices.add(new Choice("", context.getString(R.string.speech_dictionary_all_apps)));
+    for (Map.Entry<String, String> item : labels.entrySet()) {
+      choices.add(new Choice(item.getKey(), item.getValue()));
+    }
+    choices.subList(1, choices.size()).sort(
+        Comparator.comparing(choice -> choice.label.toLowerCase()));
+    return choices;
+  }
+
+  private List<Choice> engineChoices(List<Entry> entries, String selected) {
+    Context context = requireContext();
+    List<Choice> choices = new ArrayList<>();
+    choices.add(new Choice("", context.getString(R.string.speech_dictionary_all_engines)));
+    List<String> engines =
+        FailoverTextToSpeech.getInstalledTtsEngines(context.getPackageManager());
+    if (!selected.isEmpty() && !engines.contains(selected)) {
+      engines.add(selected);
+    }
+    for (Entry entry : entries) {
+      if (!entry.engine.isEmpty() && !engines.contains(entry.engine)) {
+        engines.add(entry.engine);
+      }
+    }
+    for (String engine : engines) {
+      choices.add(
+          new Choice(engine, FailoverTextToSpeech.getEngineDisplayName(context, engine)));
+    }
+    return choices;
+  }
+
+  private void choose(
+      Context context,
+      String title,
+      String prefix,
+      List<Choice> choices,
+      String selected,
+      Button button) {
+    int checked = 0;
+    for (int i = 0; i < choices.size(); i++) {
+      if (choices.get(i).value.equals(selected)) {
+        checked = i;
+        break;
+      }
+    }
+    String[] labels = new String[choices.size()];
+    for (int i = 0; i < choices.size(); i++) {
+      labels[i] = choices.get(i).label;
+    }
+    new AlertDialog.Builder(context)
+        .setTitle(title)
+        .setSingleChoiceItems(
+            labels,
+            checked,
+            (dialog, which) -> {
+              Choice choice = choices.get(which);
+              button.setTag(choice.value);
+              button.setText(prefix + ": " + choice.label);
+              dialog.dismiss();
+            })
+        .setNegativeButton(android.R.string.cancel, null)
+        .show();
   }
 
   private void showEntryDialog(int index, @Nullable Entry existing) {
@@ -190,6 +334,50 @@ public class SpeechDictionaryFragment extends TalkbackBaseFragment {
           }
         });
 
+    List<Entry> currentEntries = SpeechDictionary.read(prefs);
+    String initialApp = existing == null ? "" : existing.app;
+    String initialEngine = existing == null ? "" : existing.engine;
+    String appPrefix = context.getString(R.string.speech_dictionary_app);
+    String enginePrefix = context.getString(R.string.speech_dictionary_engine);
+
+    Button appButton = new Button(context);
+    appButton.setTag(initialApp);
+    appButton.setText(appPrefix + ": " + appLabel(context, initialApp));
+    appButton.setOnClickListener(
+        clicked -> {
+          String selected = appButton.getTag() == null ? "" : appButton.getTag().toString();
+          choose(
+              context,
+              appPrefix,
+              appPrefix,
+              appChoices(SpeechDictionary.read(prefs)),
+              selected,
+              appButton);
+        });
+    layout.addView(appButton);
+
+    Button engineButton = new Button(context);
+    engineButton.setTag(initialEngine);
+    engineButton.setText(
+        enginePrefix
+            + ": "
+            + (initialEngine.isEmpty()
+                ? context.getString(R.string.speech_dictionary_all_engines)
+                : FailoverTextToSpeech.getEngineDisplayName(context, initialEngine)));
+    engineButton.setOnClickListener(
+        clicked -> {
+          String selected =
+              engineButton.getTag() == null ? "" : engineButton.getTag().toString();
+          choose(
+              context,
+              enginePrefix,
+              enginePrefix,
+              engineChoices(SpeechDictionary.read(prefs), selected),
+              selected,
+              engineButton);
+        });
+    layout.addView(engineButton);
+
     AlertDialog.Builder builder =
         new AlertDialog.Builder(context)
             .setTitle(
@@ -212,9 +400,18 @@ public class SpeechDictionaryFragment extends TalkbackBaseFragment {
                   view -> {
                     String findText = find.getText().toString();
                     String replaceText = replace.getText().toString();
+                    String app =
+                        appButton.getTag() == null ? "" : appButton.getTag().toString();
+                    String engine =
+                        engineButton.getTag() == null ? "" : engineButton.getTag().toString();
                     Entry updated =
                         new Entry(
-                            findText, replaceText, regex.isChecked(), wholeWord.isChecked());
+                            findText,
+                            replaceText,
+                            regex.isChecked(),
+                            wholeWord.isChecked(),
+                            app,
+                            engine);
                     if (findText.isEmpty()) {
                       Toast.makeText(context, R.string.speech_dictionary_find_empty, Toast.LENGTH_SHORT)
                           .show();
@@ -230,6 +427,7 @@ public class SpeechDictionaryFragment extends TalkbackBaseFragment {
                     for (int i = 0; i < entries.size(); i++) {
                       if (i != index
                           && entries.get(i).app.equals(updated.app)
+                          && entries.get(i).engine.equals(updated.engine)
                           && SpeechDictionary.findKey(entries.get(i)).equals(key)) {
                         Toast.makeText(
                                 context,

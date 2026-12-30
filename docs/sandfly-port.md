@@ -14,7 +14,7 @@ Reference: https://github.com/aaron-gh/SandFly (`master`) and its user guide in 
 
 ## Stages
 
-### 1. Scripts (in progress)
+### 1. Scripts (first part added)
 
 - Keep QuickJS `.js` scripts and `backtalk` API.
 - Add Lua 5.4 engine with LuaJava next to QuickJS.
@@ -75,5 +75,6 @@ Reference: https://github.com/aaron-gh/SandFly (`master`) and its user guide in 
 ## Current status
 
 - Added: SandFly sound themes source (`github.com/aaron-gh/sandfly-themes`).
-- Added: speech dictionary in Text-to-speech settings (whole word, any text, regular expression, on/off). App-specific and engine-specific entries are not in the screen yet.
-- Not started: script engine changes and all other stages.
+- Added: speech dictionary in Text-to-speech settings (whole word, any text, regular expression, on/off), with app-specific and speech-engine-specific entries and SandFly precedence.
+- Added: Lua 5.4 script support with LuaJava next to QuickJS: `.lua` files and zips with `main.lua`, Lua manifest reader, SandFly `prelude.lua` with `sf` API on Your Reader's script host, and `github.com/aaron-gh/sandfly-scripts` as a default source. Tested on the phone with a Lua script; dialect-keypad and google-messages-actions install from their manifests.
+- Partly done: full SandFly script compatibility. Official scripts that use list `inside` queries, `sf.keys.passAll`, and some host APIs still fail to parse or run; the other stages are not started.
