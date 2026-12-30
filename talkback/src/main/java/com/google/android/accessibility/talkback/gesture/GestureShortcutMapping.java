@@ -644,6 +644,9 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
     APPEND_LAST_SPOKEN_UTTERANCE(
         R.string.shortcut_value_append_last_spoken_phrase,
         R.string.title_append_last_spoken_phrase),
+    TRANSLATE_LAST_SPOKEN_PHRASE(
+        R.string.shortcut_value_translate_last_spoken_phrase,
+        R.string.title_translate_last_spoken_phrase),
     BRAILLE_KEYBOARD(R.string.shortcut_value_braille_keyboard, R.string.shortcut_braille_keyboard),
 
     // Special features.

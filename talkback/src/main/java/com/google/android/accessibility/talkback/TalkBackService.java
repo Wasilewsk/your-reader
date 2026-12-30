@@ -1789,6 +1789,11 @@ public class TalkBackService extends AccessibilityServiceCompat
     return gestureShortcutMapping;
   }
 
+  /** Translates the last spoken phrase, for the context menu and gesture command. */
+  public boolean translateLastSpokenPhrase(EventId eventId) {
+    return gestureController != null && gestureController.translateLastSpokenPhrase(eventId);
+  }
+
   public SpeechControllerImpl getSpeechController() {
     if (speechController == null) {
       throw new IllegalStateException("mSpeechController has not been initialized");

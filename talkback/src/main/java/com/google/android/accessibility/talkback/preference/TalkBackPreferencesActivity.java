@@ -23,17 +23,21 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentOnAttachListener;
 import android.text.TextUtils;
 import android.view.KeyEvent;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import com.google.android.accessibility.talkback.HatsSurveyRequester;
+import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.preference.base.TalkBackPreferenceFragment;
 import com.google.android.accessibility.talkback.preference.base.TalkbackBaseFragment;
 import com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider;
 import com.google.android.accessibility.utils.FormFactorUtils;
 import com.google.android.accessibility.utils.PackageManagerUtils;
+import com.google.android.accessibility.utils.preference.BasePreferencesFragment;
 import com.google.android.accessibility.utils.preference.PreferencesActivity;
 import com.google.android.libraries.accessibility.utils.log.LogUtils;
 import java.util.Locale;
@@ -94,6 +98,24 @@ public class TalkBackPreferencesActivity extends PreferencesActivity
   protected void onDestroy() {
     super.onDestroy();
     getSupportFragmentManager().removeFragmentOnAttachListener(this);
+  }
+
+  @Override
+  public boolean onCreateOptionsMenu(Menu menu) {
+    getMenuInflater().inflate(R.menu.settings_search_menu, menu);
+    return true;
+  }
+
+  @Override
+  public boolean onOptionsItemSelected(MenuItem item) {
+    if (item.getItemId() == R.id.action_settings_search) {
+      Fragment fragment = getSupportFragmentManager().findFragmentById(getContainerId());
+      if (fragment instanceof BasePreferencesFragment) {
+        ((BasePreferencesFragment) fragment).focusSearchField();
+        return true;
+      }
+    }
+    return super.onOptionsItemSelected(item);
   }
 
   @Override

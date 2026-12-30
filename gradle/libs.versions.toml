@@ -14,6 +14,7 @@ luajava-lua54 = { module = "party.iroiro.luajava:lua54", version.ref = "luajava"
 
 # Google common
 mlkit-text-recognition = "com.google.android.gms:play-services-mlkit-text-recognition:19.0.2"
+mlkit-translate = "com.google.mlkit:translate:17.0.3"
 # The same API with the model in the APK, for phones without Google Play services.
 mlkit-text-recognition-bundled = "com.google.mlkit:text-recognition:16.0.1"
 material = "com.google.android.material:material:1.14.0"

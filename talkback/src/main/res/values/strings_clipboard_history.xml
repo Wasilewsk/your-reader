@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_clipboard_history_key" translatable="false">pref_clipboard_history</string>
+    <string name="title_pref_clipboard_history">Clipboard history</string>
+    <string name="summary_pref_clipboard_history">Texts you copied with Your Reader</string>
+    <string name="clipboard_history_empty">No copied texts yet</string>
+    <string name="clipboard_history_entry_summary">Double tap to copy. Touch and hold to delete.</string>
+    <string name="clipboard_history_copied">Copied</string>
+    <string name="clipboard_history_save_current">Save current clipboard</string>
+    <string name="clipboard_history_save_current_summary">Add the text on the clipboard to the history</string>
+    <string name="clipboard_history_saved_current">Saved the current clipboard</string>
+    <string name="clipboard_history_clipboard_empty">The clipboard has no text</string>
+    <string name="clipboard_history_max_title">Entries to keep</string>
+    <string name="clipboard_history_max_summary">%1$d texts</string>
+    <string name="clipboard_history_max_hint">From 1 to 200</string>
+    <string name="clipboard_history_max_invalid">Enter a number from 1 to 200</string>
+    <string name="clipboard_history_delete_title">Delete this text?</string>
+    <string name="clipboard_history_delete">Delete</string>
+    <string name="clipboard_history_clear">Clear history</string>
+    <string name="clipboard_history_clear_title">Clear clipboard history?</string>
+    <string name="clipboard_history_clear_message">Removes all %1$d texts from the history.</string>
+</resources>

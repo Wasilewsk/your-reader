@@ -23,6 +23,7 @@ import static androidx.core.view.accessibility.AccessibilityNodeInfoCompat.FOCUS
 import static com.google.android.accessibility.talkback.Feedback.FocusDirection.Action.SELECTION_MODE_OFF;
 import static com.google.android.accessibility.talkback.compositor.CompositorUtils.joinCharSequences;
 import static com.google.android.accessibility.talkback.utils.ClipboardUtils.copyToClipboard;
+import com.google.android.accessibility.utils.ClipboardHistory;
 import static com.google.android.accessibility.utils.output.FeedbackItem.FLAG_FORCE_FEEDBACK_ALL;
 import static com.google.android.accessibility.utils.output.FeedbackItem.FLAG_NO_HISTORY;
 import static com.google.android.accessibility.utils.output.SpeechController.QUEUE_MODE_INTERRUPT_AND_UNINTERRUPTIBLE_BY_NEW_SPEECH;
@@ -432,6 +433,7 @@ public class TextEditActor implements VoiceDictationDelegate {
     if (!copyToClipboard(clipboard, selected)) {
       return false;
     }
+    ClipboardHistory.record(service, selected);
     copySelection.clear();
     pipeline.returnFeedback(eventId, Feedback.focusDirection(SELECTION_MODE_OFF));
     pipeline.returnFeedback(
@@ -493,7 +495,14 @@ public class TextEditActor implements VoiceDictationDelegate {
           PerformActionUtils.performAction(node, AccessibilityNodeInfoCompat.ACTION_COPY, eventId);
     } else if (!TextUtils.isEmpty(nodeText)) {
       copyData = nodeText;
-      return copyToClipboard(clipboard, copyData);
+      boolean copied = copyToClipboard(clipboard, copyData);
+      if (copied) {
+        ClipboardHistory.record(service, copyData);
+      }
+      return copied;
+    }
+    if (result && !TextUtils.isEmpty(copyData)) {
+      ClipboardHistory.record(service, copyData);
     }
     turnOffSelectionMode(node, eventId, /* clearSelection= */ true);
     CharSequence copiedText = CompositorUtils.refineInputText(service, copyData);
@@ -518,6 +527,9 @@ public class TextEditActor implements VoiceDictationDelegate {
     editTextActionHistory.beforeCut();
     boolean result =
         PerformActionUtils.performAction(node, AccessibilityNodeInfoCompat.ACTION_CUT, eventId);
+    if (result && !TextUtils.isEmpty(cutData)) {
+      ClipboardHistory.record(service, cutData);
+    }
     turnOffSelectionMode(node, eventId, /* clearSelection= */ false);
     editTextActionHistory.afterCut();
     boolean textCleared =

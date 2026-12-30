@@ -240,6 +240,7 @@ public class TalkbackMenuProcessor {
     setSkipRefocusAndWindowAnnounce(menu, R.id.spell_last_utterance, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.repeat_last_utterance, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.copy_last_utterance_to_clipboard, true);
+    setSkipRefocusAndWindowAnnounce(menu, R.id.translate_last_utterance, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.audio_ducking, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.sound_feedback, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.vibration_feedback, true);
@@ -303,6 +304,12 @@ public class TalkbackMenuProcessor {
         R.string.pref_show_context_menu_repeat_last_spoken_phrase_setting_key,
         R.bool.pref_show_context_menu_repeat_last_spoken_phrase_default)) {
       menu.removeItem(R.id.repeat_last_utterance);
+    }
+
+    if (!showMenuItem(
+        R.string.pref_show_context_menu_translate_last_spoken_phrase_setting_key,
+        R.bool.pref_show_context_menu_translate_last_spoken_phrase_default)) {
+      menu.removeItem(R.id.translate_last_utterance);
     }
 
     // Removes screen search if this is watch or uncheck show item.

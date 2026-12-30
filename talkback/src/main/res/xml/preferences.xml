@@ -27,6 +27,12 @@
         android:key="@string/pref_sound_and_vibration_key"
         android:title="@string/title_pref_sound_and_vibration" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.TranslationFragment"
+        android:key="pref_translation_screen"
+        android:persistent="false"
+        android:summary="@string/summary_pref_translation"
+        android:title="@string/title_pref_translation" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.FocusIndicatorPrefFragment"
         android:key="@string/pref_category_manage_focus_indicator_key"
         android:title="@string/title_pref_category_manage_focus_indicator" />
@@ -78,6 +84,12 @@
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:key="@string/pref_physical_keyboard_key"
         android:title="@string/title_pref_physical_keyboard" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.ClipboardHistoryFragment"
+        android:key="@string/pref_clipboard_history_key"
+        android:persistent="false"
+        android:summary="@string/summary_pref_clipboard_history"
+        android:title="@string/title_pref_clipboard_history" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:key="@string/pref_brailleime_key"
         android:title="@string/title_pref_brailleime">

@@ -20,6 +20,8 @@ dependencies {
     // Lua 5.4 for SandFly Lua scripts, next to QuickJS for JavaScript scripts.
     phoneImplementation libs.luajava
     phoneImplementation libs.luajava.lua54
+    // On-device translation models, downloaded when first used.
+    phoneImplementation libs.mlkit.translate
     phoneRuntimeOnly "party.iroiro.luajava:android:${libs.versions.luajava.get()}:lua54@aar"
     testPhoneRuntimeOnly "party.iroiro.luajava:lua54-platform:${libs.versions.luajava.get()}:natives-desktop"
     implementation libs.litertlm

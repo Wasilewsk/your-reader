@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+  <item
+      android:id="@+id/action_settings_search"
+      android:icon="@drawable/quantum_gm_ic_search_googblue_24"
+      android:title="@string/settings_search_action"
+      app:showAsAction="always" />
+</menu>

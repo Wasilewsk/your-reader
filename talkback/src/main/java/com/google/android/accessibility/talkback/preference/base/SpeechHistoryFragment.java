@@ -25,6 +25,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 import com.google.android.accessibility.talkback.R;
+import com.google.android.accessibility.utils.ClipboardHistory;
 import com.google.android.accessibility.utils.output.SpeechHistory;
 import java.util.List;
 
@@ -143,6 +144,7 @@ public class SpeechHistoryFragment extends TalkbackBaseFragment {
         (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
     if (clipboard != null) {
       clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.title_pref_speech_history), text));
+      ClipboardHistory.record(context, text);
     }
     Toast.makeText(context, R.string.speech_history_copied, Toast.LENGTH_SHORT).show();
   }

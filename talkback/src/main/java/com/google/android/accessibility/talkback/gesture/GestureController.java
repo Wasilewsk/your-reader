@@ -97,6 +97,7 @@ import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.TalkBackService;
 import com.google.android.accessibility.talkback.actor.SoundModes;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
+import com.google.android.accessibility.talkback.actor.translation.TranslationManager;
 import com.google.android.accessibility.talkback.actor.SystemActionPerformer;
 import com.google.android.accessibility.talkback.analytics.TalkBackAnalytics;
 import com.google.android.accessibility.talkback.contextmenu.ListMenuManager;
@@ -180,6 +181,7 @@ public class GestureController {
   private final ScreenStateMonitor.State screenState;
   private final ProcessorPhoneticLetters processorPhoneticLetters;
   private final ListEdgeScroller listEdgeScroller;
+  private final TranslationManager translationManager;
 
   private final @NonNull Map<Integer, Integer> captureGestureIdToAnnouncements = new HashMap<>();
   private final @NonNull Map<Integer, Integer> captureFingerprintGestureIdToAnnouncements =
@@ -232,11 +234,18 @@ public class GestureController {
     this.screenState = screenState;
     this.processorPhoneticLetters = processorPhoneticLetters;
     listEdgeScroller = new ListEdgeScroller(service, pipeline, accessibilityFocusMonitor);
+    translationManager = new TranslationManager(service);
   }
 
   /** Stops what gestures started that is still going on. */
   public void shutdown() {
     listEdgeScroller.cancel();
+    translationManager.shutdown();
+  }
+
+  /** Translates the last spoken phrase, for the context menu and command. */
+  public boolean translateLastSpokenPhrase(EventId eventId) {
+    return translationManager.translateLastSpokenPhrase(eventId);
   }
 
   /** Stops scrolling to the top or bottom when the user touches the screen or presses a key. */
@@ -608,10 +617,12 @@ public class GestureController {
     } else if (action.equals(service.getString(R.string.shortcut_value_copy_last_spoken_phrase))) {
       pipeline.returnFeedback(
           eventId, Feedback.part().setSpeech(Feedback.Speech.create(COPY_LAST)));
-    } else if (action.equals(
-        service.getString(R.string.shortcut_value_append_last_spoken_phrase))) {
+    } else if (action.equals(service.getString(R.string.shortcut_value_append_last_spoken_phrase))) {
       pipeline.returnFeedback(
           eventId, Feedback.part().setSpeech(Feedback.Speech.create(APPEND_LAST)));
+    } else if (action.equals(
+        service.getString(R.string.shortcut_value_translate_last_spoken_phrase))) {
+      result = translationManager.translateLastSpokenPhrase(eventId);
     } else if (action.equals(service.getString(R.string.shortcut_value_braille_keyboard))) {
       String inputMethodInfoId = KeyboardUtils.getEnabledImeId(service, service.getPackageName());
       if (!TextUtils.isEmpty(inputMethodInfoId)) {

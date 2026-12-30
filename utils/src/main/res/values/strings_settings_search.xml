@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_action">Search settings</string>
+    <string name="settings_search_results">%1$d settings found</string>
+</resources>
