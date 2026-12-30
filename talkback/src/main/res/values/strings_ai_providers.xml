@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_provider_choose_title">AI service</string>
+    <string name="ai_provider_settings_title">%1$s settings</string>
+    <string name="ai_provider_settings_message">Images and screenshots are sent to %1$s to be described. Your own API key is used. Its own terms and privacy policy apply. Your Reader does not use a paid AI service.</string>
+    <string name="ai_provider_gemini">Gemini</string>
+    <string name="ai_provider_claude">Claude</string>
+    <string name="ai_provider_openai">OpenAI</string>
+    <string name="ai_provider_mistral">Mistral</string>
+    <string name="ai_provider_groq">Groq</string>
+    <string name="ai_provider_openrouter">OpenRouter</string>
+    <string name="ai_provider_ollama">Ollama</string>
+    <string name="ai_provider_qwen">Qwen</string>
+    <string name="ai_provider_zhipu">Zhipu</string>
+    <string name="ai_provider_baichuan">Baichuan</string>
+    <string name="ai_provider_deepseek">DeepSeek</string>
+    <string name="ai_provider_kimi">Kimi</string>
+    <string name="ai_provider_hunyuan">Hunyuan</string>
+    <string name="ai_provider_siliconflow">SiliconFlow</string>
+    <string name="ai_provider_other">Other AI service</string>
+    <string name="ai_provider_in_use">in use</string>
+    <string name="ai_provider_set_up">set up</string>
+    <string name="ai_provider_not_set_up">not set up</string>
+    <string name="ai_provider_get_key">Get API key</string>
+    <string name="ai_provider_gemini_uses_key">Gemini uses the Gemini API key setting below.</string>
+    <string name="summary_pref_ai_service_gemini">Gemini is used for descriptions</string>
+    <string name="summary_pref_ai_service_gemini_not_set">Gemini API key is not set</string>
+    <string name="summary_pref_ai_service_not_ready">%1$s is not set up</string>
+</resources>

@@ -39,21 +39,36 @@ object AiService {
   private const val FINISH_LENGTH = "length"
   const val FINISH_EMPTY = "EMPTY"
 
-  fun address(prefs: SharedPreferences): String = prefs.getString(PREF_ADDRESS, null)?.trim() ?: ""
+  fun address(prefs: SharedPreferences): String =
+    AiProvider.active(prefs).let { if (it == AiProvider.GEMINI) "" else it.address(prefs) }
 
-  fun model(prefs: SharedPreferences): String = prefs.getString(PREF_MODEL, null)?.trim() ?: ""
+  fun model(prefs: SharedPreferences): String =
+    AiProvider.active(prefs).let { if (it == AiProvider.GEMINI) "" else it.model(prefs) }
 
-  fun apiKey(prefs: SharedPreferences): String = GeminiApiKey.clean(prefs.getString(PREF_API_KEY, null))
+  fun apiKey(prefs: SharedPreferences): String =
+    AiProvider.active(prefs).let { if (it == AiProvider.GEMINI) "" else it.key(prefs) }
 
-  /** Saves the settings, removing each one that is blank. */
+  /** Saves the settings of the service at [address], or the active service when it is blank. */
   fun save(prefs: SharedPreferences, address: String, model: String, apiKey: String) {
-    val editor = prefs.edit()
-    val values = listOf(PREF_ADDRESS to address, PREF_MODEL to model, PREF_API_KEY to apiKey)
-    for ((key, value) in values) {
-      val trimmed = if (key == PREF_API_KEY) GeminiApiKey.clean(value) else value.trim()
-      if (trimmed.isEmpty()) editor.remove(key) else editor.putString(key, trimmed)
+    val trimmedAddress = address.trim()
+    val provider =
+      if (trimmedAddress.isEmpty()) {
+        AiProvider.GEMINI
+      } else {
+        AiProvider.entries.firstOrNull {
+          it != AiProvider.GEMINI &&
+            it.defaultAddress.isNotEmpty() &&
+            AiProvider.sameService(trimmedAddress, it.defaultAddress)
+        } ?: AiProvider.OTHER
+      }
+    if (provider == AiProvider.GEMINI) {
+      AiProvider.setActive(prefs, provider)
+      return
     }
-    editor.apply()
+    if (provider == AiProvider.OTHER) provider.setAddress(prefs, trimmedAddress)
+    provider.setModel(prefs, model)
+    provider.setKey(prefs, apiKey)
+    AiProvider.setActive(prefs, provider)
   }
 
   /** The host of the service's address, to name it to the user. */
@@ -64,10 +79,12 @@ object AiService {
       address(prefs)
     }
 
-  /** Whether requests go to the service: it has an address and a model. */
+  /** Whether requests go to a non-Gemini service that is ready. */
   @JvmStatic
-  fun isSetUp(prefs: SharedPreferences): Boolean =
-    address(prefs).isNotEmpty() && model(prefs).isNotEmpty()
+  fun isSetUp(prefs: SharedPreferences): Boolean {
+    val provider = AiProvider.active(prefs)
+    return provider != AiProvider.GEMINI && provider.isReady(prefs)
+  }
 
   /** Whether [address] can be used: an https address with a host. */
   fun isValidAddress(address: String): Boolean =
