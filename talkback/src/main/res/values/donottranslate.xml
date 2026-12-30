@@ -57,6 +57,8 @@
     <string name="pref_voice_profiles_screen_key">pref_tts_voice_profiles</string>
     <string name="pref_speech_dictionary_on_key" translatable="false">pref_speech_dictionary_on</string>
     <string name="pref_speech_dictionary_screen_key" translatable="false">pref_speech_dictionary_screen</string>
+    <string name="pref_symbol_dictionary_screen_key" translatable="false">pref_symbol_dictionary_screen</string>
+    <string name="pref_speech_history_key" translatable="false">pref_speech_history</string>
     <string name="pref_speech_pitch_seekbar_key_int" translatable="false">pref_speech_pitch_seekbar_key_int</string>
     <string name="pref_speech_volume_seekbar_key_int" translatable="false">pref_speech_volume_seekbar_key_int</string>
     <string name="pref_intonation_key">pref_intonation</string>

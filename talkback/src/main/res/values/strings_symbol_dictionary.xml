@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_pref_symbol_dictionary">Symbol dictionary</string>
+    <string name="summary_pref_symbol_dictionary">Change how symbols and symbol sequences are spoken</string>
+    <string name="symbol_dictionary_add">Add symbol</string>
+    <string name="symbol_dictionary_add_title">Add symbol entry</string>
+    <string name="symbol_dictionary_edit_title">Edit symbol entry</string>
+    <string name="symbol_dictionary_find">Symbol or symbol sequence</string>
+    <string name="symbol_dictionary_replace">Say instead</string>
+    <string name="symbol_dictionary_not_said">%1$s is not said</string>
+    <string name="symbol_dictionary_only_in_app">only in %1$s</string>
+</resources>

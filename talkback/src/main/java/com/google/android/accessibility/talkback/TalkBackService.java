@@ -316,6 +316,8 @@ import com.google.android.accessibility.utils.output.ScrollActionRecord;
 import com.google.android.accessibility.utils.output.SelectionStateReader;
 import com.google.android.accessibility.utils.output.SpeechController;
 import com.google.android.accessibility.utils.output.SpeechDictionary;
+import com.google.android.accessibility.utils.output.SpeechHistory;
+import com.google.android.accessibility.utils.output.SymbolDictionary;
 import com.google.android.accessibility.utils.output.SpeechController.UtteranceCompleteRunnable;
 import com.google.android.accessibility.utils.output.SpeechControllerImpl;
 import com.google.android.accessibility.utils.output.SpeechControllerImpl.CapitalLetterHandlingMethod;
@@ -1061,6 +1063,7 @@ public class TalkBackService extends AccessibilityServiceCompat
     if (speechCacheController != null) {
       speechCacheController.destroy();
     }
+    SpeechHistory.stop();
 
     super.onDestroy();
 
@@ -1155,6 +1158,7 @@ public class TalkBackService extends AccessibilityServiceCompat
     if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
       SpeechDictionary.onWindowShown(event.getPackageName());
     }
+    SpeechHistory.onAccessibilityEvent(event);
     if (screenOnSpeechSuppression != null) {
       screenOnSpeechSuppression.onAccessibilityEvent(event);
     }
@@ -2034,6 +2038,8 @@ public class TalkBackService extends AccessibilityServiceCompat
     SharedPreferencesUtils.migrateSharedPreferences(this);
     prefs = SharedPreferencesUtils.getSharedPreferences(this);
     SpeechDictionary.load(this, prefs);
+    SymbolDictionary.load(prefs);
+    SpeechHistory.start();
 
     if (FeatureFlagReader.usePeriodAsSeparator(getBaseContext())) {
       CompositorUtils.usePeriodAsSeparator();

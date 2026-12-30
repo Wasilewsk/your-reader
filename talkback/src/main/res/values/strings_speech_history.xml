@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_pref_speech_history">Speech history</string>
+    <string name="summary_pref_speech_history">Texts Your Reader spoke lately</string>
+    <string name="speech_history_empty">No speech yet</string>
+    <string name="speech_history_clear">Clear history</string>
+    <string name="speech_history_clear_title">Clear speech history?</string>
+    <string name="speech_history_clear_message">Removes all %1$d texts from the list.</string>
+    <string name="speech_history_copy">Copy</string>
+    <string name="speech_history_copied">Copied</string>
+</resources>

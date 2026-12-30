@@ -126,6 +126,8 @@ public class SpeechControllerImpl implements SpeechController {
 
   private static volatile @Nullable EngineSpeechFilter engineDictionaryFilter;
 
+  private static volatile @Nullable SpeechFilter symbolDictionaryFilter;
+
   /** Your Reader: sets the speech dictionary filter, applied after the script filter. */
   public static void setDictionaryFilter(@Nullable SpeechFilter filter) {
     dictionaryFilter = filter;
@@ -134,6 +136,11 @@ public class SpeechControllerImpl implements SpeechController {
   /** Your Reader: sets the speech dictionary filter for one speech engine. */
   public static void setEngineDictionaryFilter(@Nullable EngineSpeechFilter filter) {
     engineDictionaryFilter = filter;
+  }
+
+  /** Your Reader: sets the symbol dictionary filter, applied after the speech dictionary. */
+  public static void setSymbolDictionaryFilter(@Nullable SpeechFilter filter) {
+    symbolDictionaryFilter = filter;
   }
 
   public static void setSpeechFilter(@Nullable SpeechFilter filter) {
@@ -2129,6 +2136,7 @@ public class SpeechControllerImpl implements SpeechController {
         mFeedbackHistory.remove(mFeedbackHistory.peek());
       }
       mFeedbackHistory.addLast(item);
+      SpeechHistory.record(item);
     }
 
     if (speechListener != null) {
@@ -2265,6 +2273,13 @@ public class SpeechControllerImpl implements SpeechController {
         if (filtered != null) {
           speechText = filtered;
         }
+      }
+    }
+    @Nullable SpeechFilter symbols = symbolDictionaryFilter;
+    if (symbols != null && speechText != null) {
+      @Nullable CharSequence filtered = symbols.filter(speechText);
+      if (filtered != null) {
+        speechText = filtered;
       }
     }
 

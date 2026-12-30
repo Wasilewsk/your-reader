@@ -11,6 +11,18 @@
       android:persistent="false"
       android:summary="@string/summary_pref_speech_dictionary"
       android:title="@string/title_pref_speech_dictionary" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:fragment="com.google.android.accessibility.talkback.preference.base.SymbolDictionaryFragment"
+      android:key="@string/pref_symbol_dictionary_screen_key"
+      android:persistent="false"
+      android:summary="@string/summary_pref_symbol_dictionary"
+      android:title="@string/title_pref_symbol_dictionary" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:fragment="com.google.android.accessibility.talkback.preference.base.SpeechHistoryFragment"
+      android:key="@string/pref_speech_history_key"
+      android:persistent="false"
+      android:summary="@string/summary_pref_speech_history"
+      android:title="@string/title_pref_speech_history" />
   <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
       android:defaultValue=""
       android:key="@string/pref_tts_engine_key"

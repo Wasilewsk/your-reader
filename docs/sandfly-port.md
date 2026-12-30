@@ -32,7 +32,7 @@ Reference: https://github.com/aaron-gh/SandFly (`master`) and its user guide in 
 - Navigation: wrap around, focus in new windows, sentences control, vertical navigation, place markers, container navigation, reading order and list fixes.
 - Commands, menus, circular menu, reading controls, voice commands and macros.
 
-### 3. Speech and sound
+### 3. Speech and sound (partly done)
 
 - Speed improvements and low-latency audio settings.
 - Speech dictionary and symbol dictionary.
@@ -77,4 +77,7 @@ Reference: https://github.com/aaron-gh/SandFly (`master`) and its user guide in 
 - Added: SandFly sound themes source (`github.com/aaron-gh/sandfly-themes`).
 - Added: speech dictionary in Text-to-speech settings (whole word, any text, regular expression, on/off), with app-specific and speech-engine-specific entries and SandFly precedence.
 - Added: Lua 5.4 script support with LuaJava next to QuickJS: `.lua` files and zips with `main.lua`, Lua manifest reader, SandFly `prelude.lua` with `sf` API on Your Reader's script host, and `github.com/aaron-gh/sandfly-scripts` as a default source. Tested on the phone with a Lua script; dialect-keypad and google-messages-actions install from their manifests.
-- Partly done: full SandFly script compatibility. Official scripts that use list `inside` queries, `sf.keys.passAll`, and some host APIs still fail to parse or run; the other stages are not started.
+- Added: Speech history (in memory, newest first, paused on its screen, not recorded on password fields, copy and clear) in Text-to-speech settings.
+- Added: Symbol dictionary (plain-text symbol and symbol sequence entries, in order, app-specific, applied after the speech dictionary and engine entries) in Text-to-speech settings.
+- Partly done: full SandFly script compatibility. Official scripts that use list `inside` queries, `sf.keys.passAll`, and some host APIs still fail to parse or run.
+- Not done yet: the remaining free SandFly features in stages 1-8 below. The open-source SandFly code excludes the paid SandFly Pro module; writing this app from scratch cannot use that module.

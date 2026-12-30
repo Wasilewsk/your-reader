@@ -213,9 +213,13 @@ public final class SpeechDictionary {
     dictionaryScreenShown = shown;
   }
 
-  private static boolean appliesInCurrentApp() {
+  static boolean appliesInCurrentApp() {
     String current = app;
     return !current.equals(ownPackage) || !dictionaryScreenShown;
+  }
+
+  static String currentApp() {
+    return app;
   }
 
   /** Reads the entries saved in [prefs]. */
