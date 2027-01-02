@@ -8,6 +8,7 @@ import android.content.ServiceConnection;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.ColorSpace;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -196,13 +197,28 @@ final class UiTasks {
       task.component = component;
       task.packageName = packageName;
       task.baseIntent = base;
+      CharSequence taskLabel = null;
+      Object description = objectField(info, "taskDescription");
+      if (description != null) {
+        try {
+          Object label = description.getClass().getMethod("getLabel").invoke(description);
+          if (label instanceof CharSequence) {
+            taskLabel = (CharSequence) label;
+          }
+        } catch (Throwable ignored) {
+          // Fall back to the package manager.
+        }
+      }
       try {
         ApplicationInfo appInfo = packageManager.getApplicationInfo(packageName, 0);
         CharSequence label = packageManager.getApplicationLabel(appInfo);
-        task.label = label == null ? packageName : label.toString();
-      } catch (Throwable t) {
-        task.label = packageName;
+        if (label != null && label.length() > 0) {
+          taskLabel = label;
+        }
+      } catch (Throwable ignored) {
+        // Fall back to the task label or package name.
       }
+      task.label = taskLabel == null || taskLabel.length() == 0 ? packageName : taskLabel.toString();
       try {
         task.icon = packageManager.getApplicationIcon(packageName);
       } catch (Throwable t) {
@@ -227,37 +243,145 @@ final class UiTasks {
 
   /** Keeps the HardwareBuffer classes off older Android versions. */
   private static final class Snapshot29 {
+    private static final int MAX_WIDTH = 720;
+
     static Bitmap snapshot(Object manager, int taskId) throws ReflectiveOperationException {
-      Object snapshot = null;
-      Method method2 = findMethod(manager, "getTaskSnapshot", 2);
-      Method method3 = findMethod(manager, "getTaskSnapshot", 3);
-      if (method2 != null) {
-        snapshot = method2.invoke(manager, taskId, false);
-      } else if (method3 != null) {
-        snapshot = method3.invoke(manager, taskId, false, false);
-      }
+      Object snapshot = getSnapshot(manager, taskId);
       if (snapshot == null) {
         return null;
       }
+      try {
+        return toSoftwareBitmap(snapshot);
+      } finally {
+        try {
+          snapshot.getClass().getMethod("closeBuffer").invoke(snapshot);
+        } catch (Throwable ignored) {
+          // Older Android versions do not have closeBuffer.
+        }
+      }
+    }
+
+    private static Object getSnapshot(Object manager, int taskId)
+        throws ReflectiveOperationException {
+      // Android 17 moved snapshots to ITaskSnapshotManager.
+      Method snapshotManagerMethod = findMethod(manager, "getTaskSnapshotManager", 0);
+      if (snapshotManagerMethod != null) {
+        Object snapshotManager = snapshotManagerMethod.invoke(manager);
+        if (snapshotManager != null) {
+          Object wrapped = wrapSnapshotManager(snapshotManager);
+          Method getter = findMethod(wrapped, "getTaskSnapshot", 3);
+          if (getter != null) {
+            Object snapshot = getter.invoke(wrapped, taskId, 0L, 2);
+            if (snapshot == null) {
+              snapshot = getter.invoke(wrapped, taskId, 0L, 1);
+            }
+            if (snapshot != null) {
+              return snapshot;
+            }
+          }
+        }
+      }
+      // Older versions keep getTaskSnapshot on IActivityTaskManager.
+      Method method2 = findMethod(manager, "getTaskSnapshot", 2);
+      Method method3 = findMethod(manager, "getTaskSnapshot", 3);
+      if (method2 != null) {
+        return method2.invoke(manager, taskId, false);
+      }
+      if (method3 != null) {
+        return method3.invoke(manager, taskId, false, false);
+      }
+      return null;
+    }
+
+    private static Object wrapSnapshotManager(Object snapshotManager) {
+      try {
+        IBinder binder =
+            (IBinder) snapshotManager.getClass().getMethod("asBinder").invoke(snapshotManager);
+        if (binder == null) {
+          return snapshotManager;
+        }
+        Class<?> stub = Class.forName("android.window.ITaskSnapshotManager$Stub");
+        Object wrapped =
+            stub.getMethod("asInterface", IBinder.class)
+                .invoke(null, new ShizukuBinderWrapper(binder));
+        return wrapped == null ? snapshotManager : wrapped;
+      } catch (Throwable ignored) {
+        return snapshotManager;
+      }
+    }
+
+    private static Bitmap toSoftwareBitmap(Object snapshot) throws ReflectiveOperationException {
+      Bitmap wrapped = null;
+      try {
+        Object value = snapshot.getClass().getMethod("wrapToBitmap").invoke(snapshot);
+        if (value instanceof Bitmap) {
+          wrapped = (Bitmap) value;
+        }
+      } catch (NoSuchMethodException ignored) {
+        // Older Android versions use getHardwareBuffer.
+      }
+      if (wrapped != null) {
+        try {
+          return copyAndScale(wrapped);
+        } finally {
+          wrapped.recycle();
+        }
+      }
       Object hardwareBufferObject =
           snapshot.getClass().getMethod("getHardwareBuffer").invoke(snapshot);
+      if (!(hardwareBufferObject instanceof android.hardware.HardwareBuffer)) {
+        return null;
+      }
       Object colorSpace = null;
       try {
         colorSpace = snapshot.getClass().getMethod("getColorSpace").invoke(snapshot);
       } catch (NoSuchMethodException ignored) {
         // Use sRGB.
       }
-      if (!(hardwareBufferObject instanceof android.hardware.HardwareBuffer)) {
-        return null;
-      }
       android.hardware.HardwareBuffer hardwareBuffer =
           (android.hardware.HardwareBuffer) hardwareBufferObject;
-      Bitmap bitmap =
-          Bitmap.wrapHardwareBuffer(
-              hardwareBuffer,
-              colorSpace instanceof ColorSpace ? (ColorSpace) colorSpace : ColorSpace.get(ColorSpace.Named.SRGB));
-      hardwareBuffer.close();
-      return bitmap;
+      Bitmap hardwareBitmap = null;
+      try {
+        hardwareBitmap =
+            Bitmap.wrapHardwareBuffer(
+                hardwareBuffer,
+                colorSpace instanceof ColorSpace
+                    ? (ColorSpace) colorSpace
+                    : ColorSpace.get(ColorSpace.Named.SRGB));
+        if (hardwareBitmap == null) {
+          return null;
+        }
+        return copyAndScale(hardwareBitmap);
+      } finally {
+        if (hardwareBitmap != null) {
+          hardwareBitmap.recycle();
+        }
+        hardwareBuffer.close();
+      }
+    }
+
+    private static Bitmap copyAndScale(Bitmap hardwareBitmap) {
+      Bitmap software =
+          hardwareBitmap.copy(Bitmap.Config.ARGB_8888, false);
+      if (software == null) {
+        software =
+            Bitmap.createBitmap(
+                hardwareBitmap.getWidth(),
+                hardwareBitmap.getHeight(),
+                Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(software);
+        canvas.drawBitmap(hardwareBitmap, 0, 0, null);
+      }
+      if (software.getWidth() > MAX_WIDTH) {
+        int height =
+            Math.max(1, Math.round(software.getHeight() * (MAX_WIDTH / (float) software.getWidth())));
+        Bitmap scaled = Bitmap.createScaledBitmap(software, MAX_WIDTH, height, true);
+        if (scaled != software) {
+          software.recycle();
+          software = scaled;
+        }
+      }
+      return software;
     }
   }
 
@@ -269,6 +393,9 @@ final class UiTasks {
         return false;
       }
       int result = (int) method.invoke(manager, taskId, options);
+      if (result < 0) {
+        Log.w(TAG, "launch " + taskId + " failed with result " + result);
+      }
       return result >= 0;
     } catch (Throwable t) {
       Log.w(TAG, "launch " + taskId + " failed", t);

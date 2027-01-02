@@ -1,8 +1,10 @@
 package fyi.quin.mobilemanager.uithemes;
 
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.view.accessibility.AccessibilityManager;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -12,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import fyi.quin.suite.common.Ui;
+import java.util.List;
 import rikka.shizuku.Shizuku;
 
 /**
@@ -25,6 +28,8 @@ public class UiThemesActivity extends Activity {
   private Button appThemeButton;
   private Button powerThemeButton;
   private Switch interceptSwitch;
+  private TextView serviceStatus;
+  private Button accessibilityButton;
   private boolean updatingSwitch;
   private Shizuku.OnRequestPermissionResultListener permissionListener;
 
@@ -83,19 +88,27 @@ public class UiThemesActivity extends Activity {
           }
           UiPrefs.setInterceptRecents(this, isChecked);
           if (isChecked) {
-            say(
-                "Recents interception is on. Turn on the accessibility service, then press Recents.");
+            if (isThemeServiceEnabled()) {
+              say("Recents interception is on. Press Recents to open the app switcher.");
+            } else {
+              say(
+                  "Recents interception is on, but the accessibility service is off. Turn it on below.");
+            }
           } else {
             say("Recents interception is off.");
           }
+          refresh();
         });
     root.addView(interceptSwitch);
 
-    root.addView(
+    serviceStatus = Ui.text(this, "");
+    root.addView(serviceStatus);
+    accessibilityButton =
         Ui.button(
             this,
             "Enable UI themes accessibility service",
-            v -> openAccessibilitySettings()));
+            v -> openAccessibilitySettings());
+    root.addView(accessibilityButton);
     root.addView(
         Ui.button(
             this,
@@ -193,6 +206,47 @@ public class UiThemesActivity extends Activity {
     interceptSwitch.setChecked(UiPrefs.interceptRecents(this));
     updatingSwitch = false;
     interceptSwitch.setEnabled(!UiPrefs.THEME_SYSTEM.equals(appTheme) || UiPrefs.interceptRecents(this));
+
+    boolean serviceEnabled = isThemeServiceEnabled();
+    if (serviceEnabled) {
+      serviceStatus.setText("Accessibility service: on. Pressing Recents opens this app switcher.");
+      serviceStatus.setContentDescription(
+          "Accessibility service: on. Pressing Recents opens this app switcher.");
+      accessibilityButton.setText("Open UI themes accessibility settings");
+      accessibilityButton.setContentDescription("Open UI themes accessibility settings");
+    } else {
+      serviceStatus.setText(
+          "Accessibility service: off. Turn it on in Accessibility settings to replace the Recents button.");
+      serviceStatus.setContentDescription(
+          "Accessibility service: off. Turn it on in Accessibility settings to replace the Recents button.");
+      accessibilityButton.setText("Enable UI themes accessibility service");
+      accessibilityButton.setContentDescription("Enable UI themes accessibility service");
+    }
+  }
+
+  private boolean isThemeServiceEnabled() {
+    try {
+      AccessibilityManager manager =
+          (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+      if (manager == null) {
+        return false;
+      }
+      List<AccessibilityServiceInfo> services =
+          manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK);
+      if (services != null) {
+        for (AccessibilityServiceInfo info : services) {
+          if (info.getResolveInfo() != null
+              && info.getResolveInfo().serviceInfo != null
+              && getPackageName().equals(info.getResolveInfo().serviceInfo.packageName)
+              && UiThemeService.class.getName().equals(info.getResolveInfo().serviceInfo.name)) {
+            return true;
+          }
+        }
+      }
+    } catch (Throwable ignored) {
+      // Treat unknown state as off.
+    }
+    return false;
   }
 
   private String shizukuSummary() {

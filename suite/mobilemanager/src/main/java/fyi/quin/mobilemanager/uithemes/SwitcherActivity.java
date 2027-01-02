@@ -6,6 +6,8 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +15,7 @@ import android.util.LruCache;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
@@ -73,6 +76,20 @@ public class SwitcherActivity extends Activity {
       theme = UiPrefs.THEME_ONE_UI;
     }
     rootFrame = new FrameLayout(this);
+    rootFrame.setOnApplyWindowInsetsListener(
+        (view, insets) -> {
+          if (Build.VERSION.SDK_INT >= 30) {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+          } else {
+            view.setPadding(
+                insets.getSystemWindowInsetLeft(),
+                insets.getSystemWindowInsetTop(),
+                insets.getSystemWindowInsetRight(),
+                insets.getSystemWindowInsetBottom());
+          }
+          return insets;
+        });
     setContentView(rootFrame);
     permissionListener =
         (requestCode, grantResult) -> {
@@ -407,7 +424,11 @@ public class SwitcherActivity extends Activity {
     screenshot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
     Bitmap cached = thumbnails.get(task.taskId);
     if (cached != null) {
+      screenshot.setScaleType(ImageView.ScaleType.CENTER_CROP);
       screenshot.setImageBitmap(cached);
+    } else if (task.icon != null) {
+      screenshot.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+      screenshot.setImageDrawable(task.icon);
     }
     card.addView(
         screenshot, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, screenshotHeight));
@@ -610,6 +631,7 @@ public class SwitcherActivity extends Activity {
       }
       Bitmap cached = thumbnails.get(taskId);
       if (cached != null) {
+        view.setScaleType(ImageView.ScaleType.CENTER_CROP);
         view.setImageBitmap(cached);
         continue;
       }
@@ -627,6 +649,7 @@ public class SwitcherActivity extends Activity {
                   }
                   ImageView target = imageViews.get(taskId);
                   if (target != null) {
+                    target.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     target.setImageBitmap(bitmap);
                   }
                 });
