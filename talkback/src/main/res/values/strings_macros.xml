@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_macros_key" translatable="false">pref_macros</string>
+    <string name="title_pref_macros">Macros</string>
+    <string name="summary_pref_macros">Named lists of steps that run with a gesture or shortcut</string>
+    <string name="shortcut_value_run_macro" translatable="false">RUN_MACRO</string>
+    <string name="title_run_macro">Run macro</string>
+
+    <string name="macro_add">Add macro</string>
+    <string name="macro_add_title">Macro name</string>
+    <string name="macro_name_hint">Name</string>
+    <string name="macro_name_empty">Enter a name for the macro</string>
+    <string name="macro_list_empty">No macros yet. Add a macro to start.</string>
+    <string name="macro_summary_steps">%1$d steps</string>
+    <string name="macro_back">Back to macros</string>
+    <string name="macro_run_now">Run now</string>
+    <string name="macro_stop_running">Stop running macro</string>
+    <string name="macro_stop">Stop macro</string>
+    <string name="macro_stopped">Macro stopped</string>
+    <string name="macro_not_running">No macro is running</string>
+    <string name="macro_rename">Rename macro</string>
+    <string name="macro_rename_title">Rename macro</string>
+    <string name="macro_delete">Delete macro</string>
+    <string name="macro_delete_title">Delete this macro?</string>
+    <string name="macro_delete_message">%1$s will be deleted.</string>
+    <string name="macro_delete_confirm">Delete</string>
+    <string name="macro_add_step">Add step</string>
+    <string name="macro_steps_empty">This macro has no steps yet. Add a step.</string>
+    <string name="macro_step_title">%1$d. %2$s</string>
+    <string name="macro_step_summary">Double tap to edit, move or delete this step</string>
+    <string name="macro_step_actions_title">Step actions</string>
+    <string name="macro_step_edit">Edit step</string>
+    <string name="macro_step_move_up">Move up</string>
+    <string name="macro_step_move_down">Move down</string>
+    <string name="macro_step_delete">Delete step</string>
+    <string name="macro_edit_step">Edit step</string>
+    <string name="macro_save">Save</string>
+
+    <string name="macro_type_wait">Wait</string>
+    <string name="macro_type_tap">Tap an item by text</string>
+    <string name="macro_type_type_text">Type text</string>
+    <string name="macro_type_open_app">Open an app</string>
+    <string name="macro_type_command">System command</string>
+    <string name="macro_type_speak">Speak text</string>
+    <string name="macro_type_copy">Copy text</string>
+    <string name="macro_type_vibrate">Vibrate</string>
+    <string name="macro_type_show_message">Show a message</string>
+
+    <string name="macro_desc_wait">Wait %1$d ms</string>
+    <string name="macro_desc_tap">Tap \"%1$s\"</string>
+    <string name="macro_desc_long_tap">Touch and hold \"%1$s\"</string>
+    <string name="macro_desc_type">Type \"%1$s\"</string>
+    <string name="macro_desc_add_text">Add text \"%1$s\"</string>
+    <string name="macro_desc_open_app">Open %1$s</string>
+    <string name="macro_desc_command">System command: %1$s</string>
+    <string name="macro_desc_speak">Speak \"%1$s\"</string>
+    <string name="macro_desc_copy">Copy \"%1$s\"</string>
+    <string name="macro_desc_vibrate">Vibrate %1$d ms</string>
+    <string name="macro_desc_message">Show message \"%1$s\"</string>
+
+    <string name="macro_command_back">Back</string>
+    <string name="macro_command_home">Home</string>
+    <string name="macro_command_recents">Recent apps</string>
+    <string name="macro_command_notifications">Notifications</string>
+    <string name="macro_command_quick_settings">Quick settings</string>
+    <string name="macro_command_lock_screen">Lock screen</string>
+    <string name="macro_command_scroll_forward">Scroll forward</string>
+    <string name="macro_command_scroll_backward">Scroll backward</string>
+
+    <string name="macro_label_hint">Text or description</string>
+    <string name="macro_exact_match">Match the whole text</string>
+    <string name="macro_long_touch">Touch and hold</string>
+    <string name="macro_timeout_hint">Timeout in milliseconds, up to 30000</string>
+    <string name="macro_text_hint">Text</string>
+    <string name="macro_append_text">Add to the existing text instead of replacing it</string>
+    <string name="macro_wait_hint">Wait in milliseconds, up to 60000</string>
+    <string name="macro_vibrate_hint">Vibration in milliseconds, up to 5000</string>
+    <string name="macro_invalid_number">Enter a number from %1$d to %2$d</string>
+    <string name="macro_choose_app">Choose an app</string>
+    <string name="macro_no_apps">No apps with a launch screen were found</string>
+    <string name="macro_choose_command">Choose a command</string>
+
+    <string name="macro_picker_title">Run macro</string>
+    <string name="macro_picker_empty">No macros yet. Add macros in Your Reader settings, in Macros.</string>
+    <string name="macro_run_named">Run %1$s</string>
+    <string name="macro_not_found">Macro not found</string>
+    <string name="macro_needs_your_reader">Turn on Your Reader to run macros</string>
+    <string name="macro_started">Running macro %1$s</string>
+    <string name="macro_finished">Macro %1$s finished</string>
+    <string name="macro_too_long">Macro %1$s stopped because it ran too long or had too many steps</string>
+    <string name="macro_step_failed">Macro stopped at step %1$d: %2$s</string>
+    <string name="macro_default_message">Message</string>
+
+    <string name="macro_error_empty_text">The text is empty</string>
+    <string name="macro_error_no_label">The item text is empty</string>
+    <string name="macro_error_tap_failed">Could not tap %1$s</string>
+    <string name="macro_error_not_found">Item not found: %1$s</string>
+    <string name="macro_error_no_text_field">No text field is visible</string>
+    <string name="macro_error_type_failed">Could not type the text</string>
+    <string name="macro_error_no_app">The app is not set</string>
+    <string name="macro_error_app_not_found">Could not open %1$s</string>
+    <string name="macro_error_bad_command">The command is not valid</string>
+    <string name="macro_error_command_failed">The command failed</string>
+    <string name="macro_error_no_vibrator">This phone has no vibrator</string>
+    <string name="macro_error_vibrate_failed">Could not vibrate</string>
+</resources>

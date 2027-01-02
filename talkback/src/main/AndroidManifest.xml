@@ -319,6 +319,13 @@
             android:exported="true" >
         </activity>
 
+        <!-- Picks a macro to run from a gesture or shortcut. -->
+        <activity
+            android:name="com.google.android.accessibility.talkback.actor.macros.MacroPickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.Dialog" />
+
         <!-- Installs sound themes that are opened with or shared to Your Reader. -->
         <activity android:name="com.google.android.accessibility.talkback.soundthemes.SoundThemeInstallActivity"
             android:excludeFromRecents="true"

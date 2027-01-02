@@ -1,0 +1,89 @@
+file	display	category	pack
+AchievementNotifyPopup.wav	AchievementNotifyPopup	notification	Windows Phone 8.1
+Alarm-01.ogg	Alarm 01	alarm	Windows Phone 8.1
+Alarm-02.ogg	Alarm 02	alarm	Windows Phone 8.1
+Alarm-03.ogg	Alarm 03	alarm	Windows Phone 8.1
+Alarm-04.ogg	Alarm 04	alarm	Windows Phone 8.1
+Alarm-05.ogg	Alarm 05	alarm	Windows Phone 8.1
+Alarm-06.ogg	Alarm 06	alarm	Windows Phone 8.1
+Alert-01.ogg	Alert 01	notification	Windows Phone 8.1
+Alert-02.ogg	Alert 02	notification	Windows Phone 8.1
+Alert-03.ogg	Alert 03	notification	Windows Phone 8.1
+Alert-04.ogg	Alert 04	notification	Windows Phone 8.1
+Alert-05.ogg	Alert 05	notification	Windows Phone 8.1
+Alert-06.ogg	Alert 06	notification	Windows Phone 8.1
+Alert-07.ogg	Alert 07	notification	Windows Phone 8.1
+Alert-08.ogg	Alert 08	notification	Windows Phone 8.1
+Alert-09.ogg	Alert 09	notification	Windows Phone 8.1
+Alert-10.ogg	Alert 10	notification	Windows Phone 8.1
+Alert_calendar.ogg	Alert calendar	notification	Windows Phone 8.1
+Alert_charging.ogg	Alert charging	notification	Windows Phone 8.1
+Alert_find_phone.ogg	Alert find phone	notification	Windows Phone 8.1
+Alert_low_battery.ogg	Alert low battery	notification	Windows Phone 8.1
+Alert_nudge.ogg	Alert nudge	notification	Windows Phone 8.1
+Busy.wav	Busy	telephony	Windows Phone 8.1
+BusyCDMA.wav	BusyCDMA	telephony	Windows Phone 8.1
+Calldrop.wav	Calldrop	telephony	Windows Phone 8.1
+Callwait.wav	Callwait	telephony	Windows Phone 8.1
+CMAS.ogg	CMAS	notification	Windows Phone 8.1
+Congestion.wav	Congestion	telephony	Windows Phone 8.1
+CopyPaste.wav	CopyPaste	ui	Windows Phone 8.1
+Default.wav	Default	ringtone	Windows Phone 8.1
+Disconnct.wav	Disconnct	telephony	Windows Phone 8.1
+dtmf0.wav	dtmf0	telephony	Windows Phone 8.1
+dtmf1.wav	dtmf1	telephony	Windows Phone 8.1
+dtmf2.wav	dtmf2	telephony	Windows Phone 8.1
+dtmf3.wav	dtmf3	telephony	Windows Phone 8.1
+dtmf4.wav	dtmf4	telephony	Windows Phone 8.1
+dtmf5.wav	dtmf5	telephony	Windows Phone 8.1
+dtmf6.wav	dtmf6	telephony	Windows Phone 8.1
+dtmf7.wav	dtmf7	telephony	Windows Phone 8.1
+dtmf8.wav	dtmf8	telephony	Windows Phone 8.1
+dtmf9.wav	dtmf9	telephony	Windows Phone 8.1
+dtmfast.wav	dtmfast	telephony	Windows Phone 8.1
+dtmfpd.wav	dtmfpd	telephony	Windows Phone 8.1
+HWandSW.wav	HWandSW	ui	Windows Phone 8.1
+ImeAddToDictionary.wav	ImeAddToDictionary	ui	Windows Phone 8.1
+ImeBluebirdOOV.wav	ImeBluebirdOOV	ui	Windows Phone 8.1
+ImeSelectCandidate.wav	ImeSelectCandidate	ui	Windows Phone 8.1
+InCallBuzz.ogg	InCallBuzz	telephony	Windows Phone 8.1
+KbdAccentPicker.wav	KbdAccentPicker	ui	Windows Phone 8.1
+KbdFunction.wav	KbdFunction	ui	Windows Phone 8.1
+KbdKeyTap.wav	KbdKeyTap	ui	Windows Phone 8.1
+KbdSpacebar.wav	KbdSpacebar	ui	Windows Phone 8.1
+lock.wav	lock	ui	Windows Phone 8.1
+NfcInRange.ogg	NfcInRange	notification	Windows Phone 8.1
+NfcPaymentFail.ogg	NfcPaymentFail	notification	Windows Phone 8.1
+NfcPaymentSuccess.ogg	NfcPaymentSuccess	notification	Windows Phone 8.1
+NfcTransactionComplete.ogg	NfcTransactionComplete	notification	Windows Phone 8.1
+PingRing.wav	PingRing	notification	Windows Phone 8.1
+Pip.wav	Pip	ui	Windows Phone 8.1
+Remind.ogg	Remind	notification	Windows Phone 8.1
+Reorder.wav	Reorder	ui	Windows Phone 8.1
+Ring01.ogg	Ring01	ringtone	Windows Phone 8.1
+Ring02.ogg	Ring02	ringtone	Windows Phone 8.1
+Ring03.ogg	Ring03	ringtone	Windows Phone 8.1
+Ring04.ogg	Ring04	ringtone	Windows Phone 8.1
+Ring05.ogg	Ring05	ringtone	Windows Phone 8.1
+Ring06.ogg	Ring06	ringtone	Windows Phone 8.1
+Ring07.ogg	Ring07	ringtone	Windows Phone 8.1
+Ring08.ogg	Ring08	ringtone	Windows Phone 8.1
+Ring09.ogg	Ring09	ringtone	Windows Phone 8.1
+Ring10.ogg	Ring10	ringtone	Windows Phone 8.1
+Ring11.ogg	Ring11	ringtone	Windows Phone 8.1
+Ring12.ogg	Ring12	ringtone	Windows Phone 8.1
+Ring13.ogg	Ring13	ringtone	Windows Phone 8.1
+Ring14.ogg	Ring14	ringtone	Windows Phone 8.1
+Ring15.ogg	Ring15	ringtone	Windows Phone 8.1
+Ring16.ogg	Ring16	ringtone	Windows Phone 8.1
+Ring17.ogg	Ring17	ringtone	Windows Phone 8.1
+Ring18.ogg	Ring18	ringtone	Windows Phone 8.1
+Ring19.ogg	Ring19	ringtone	Windows Phone 8.1
+Ring20.ogg	Ring20	ringtone	Windows Phone 8.1
+Ring21.ogg	Ring21	ringtone	Windows Phone 8.1
+ringback.wav	ringback	telephony	Windows Phone 8.1
+Standard.wav	Standard	ringtone	Windows Phone 8.1
+unlock.wav	unlock	ui	Windows Phone 8.1
+Voiceprvcy.wav	Voiceprvcy	telephony	Windows Phone 8.1
+WiFiConnected.wav	WiFiConnected	ui	Windows Phone 8.1
+WiFiDisconnected.wav	WiFiDisconnected	ui	Windows Phone 8.1

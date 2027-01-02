@@ -3,13 +3,80 @@
 
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
     <application
+        android:name=".MobileManagerApp"
         android:label="Mobile Manager"
         android:theme="@android:style/Theme.Material.Light">
         <activity
             android:name=".MobileManagerActivity"
             android:exported="true"
             android:label="Mobile Manager" />
+
+        <activity
+            android:name=".uithemes.UiThemesActivity"
+            android:exported="false"
+            android:label="UI themes" />
+        <activity
+            android:name=".uithemes.SwitcherActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="fyi.quin.mobilemanager.switcher"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity
+            android:name=".uithemes.PowerMenuActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="fyi.quin.mobilemanager.power"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog" />
+
+        <activity
+            android:name=".ringtones.RingtonesActivity"
+            android:exported="false"
+            android:label="Windows Phone and Windows 10 Mobile sounds" />
+        <activity
+            android:name=".sounds.UiSoundsActivity"
+            android:exported="false"
+            android:label="UI sound themes" />
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <service
+            android:name=".uithemes.UiThemeService"
+            android:exported="true"
+            android:label="Mobile Manager UI themes"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service" />
+        </service>
+
+        <service
+            android:name=".sounds.UiSoundService"
+            android:exported="true"
+            android:label="Mobile Manager UI sounds"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/ui_sound_service" />
+        </service>
     </application>
 </manifest>

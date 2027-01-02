@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_themes_service_description">Opens the UI themes app switcher when you press the Recents button. Only works while Recents interception is turned on in Mobile Manager.</string>
+</resources>

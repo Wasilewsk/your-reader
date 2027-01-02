@@ -1,0 +1,105 @@
+file	display	category	pack
+AchievementNotifyPopup.wav	AchievementNotifyPopup	notification	Windows 10 Mobile
+Alarm-01.ogg	Alarm 01	alarm	Windows 10 Mobile
+Alarm-02.ogg	Alarm 02	alarm	Windows 10 Mobile
+Alarm-03.ogg	Alarm 03	alarm	Windows 10 Mobile
+Alarm-04.ogg	Alarm 04	alarm	Windows 10 Mobile
+Alarm-05.ogg	Alarm 05	alarm	Windows 10 Mobile
+Alarm-06.ogg	Alarm 06	alarm	Windows 10 Mobile
+Alert-01.ogg	Alert 01	notification	Windows 10 Mobile
+Alert-02.ogg	Alert 02	notification	Windows 10 Mobile
+Alert-03.ogg	Alert 03	notification	Windows 10 Mobile
+Alert-04.ogg	Alert 04	notification	Windows 10 Mobile
+Alert-05.ogg	Alert 05	notification	Windows 10 Mobile
+Alert-06.ogg	Alert 06	notification	Windows 10 Mobile
+Alert-07.ogg	Alert 07	notification	Windows 10 Mobile
+Alert-08.ogg	Alert 08	notification	Windows 10 Mobile
+Alert-09.ogg	Alert 09	notification	Windows 10 Mobile
+Alert-10.ogg	Alert 10	notification	Windows 10 Mobile
+Alert_calendar.ogg	Alert calendar	notification	Windows 10 Mobile
+Alert_charging.ogg	Alert charging	notification	Windows 10 Mobile
+Alert_find_phone.ogg	Alert find phone	notification	Windows 10 Mobile
+Alert_low_battery.ogg	Alert low battery	notification	Windows 10 Mobile
+Alert_nudge.ogg	Alert nudge	notification	Windows 10 Mobile
+Busy.wav	Busy	telephony	Windows 10 Mobile
+Busy_425Hz_480ms.wav	Busy 425Hz 480ms	telephony	Windows 10 Mobile
+BusyCDMA.wav	BusyCDMA	telephony	Windows 10 Mobile
+Calldrop.wav	Calldrop	telephony	Windows 10 Mobile
+Callwait.wav	Callwait	telephony	Windows 10 Mobile
+CMAS.ogg	CMAS	notification	Windows 10 Mobile
+Congestion.wav	Congestion	telephony	Windows 10 Mobile
+CopyPaste.wav	CopyPaste	ui	Windows 10 Mobile
+Default.wav	Default	ringtone	Windows 10 Mobile
+Disconnct.wav	Disconnct	telephony	Windows 10 Mobile
+dtmf0.wav	dtmf0	telephony	Windows 10 Mobile
+dtmf1.wav	dtmf1	telephony	Windows 10 Mobile
+dtmf2.wav	dtmf2	telephony	Windows 10 Mobile
+dtmf3.wav	dtmf3	telephony	Windows 10 Mobile
+dtmf4.wav	dtmf4	telephony	Windows 10 Mobile
+dtmf5.wav	dtmf5	telephony	Windows 10 Mobile
+dtmf6.wav	dtmf6	telephony	Windows 10 Mobile
+dtmf7.wav	dtmf7	telephony	Windows 10 Mobile
+dtmf8.wav	dtmf8	telephony	Windows 10 Mobile
+dtmf9.wav	dtmf9	telephony	Windows 10 Mobile
+dtmfast.wav	dtmfast	telephony	Windows 10 Mobile
+dtmfpd.wav	dtmfpd	telephony	Windows 10 Mobile
+HWandSW.wav	HWandSW	ui	Windows 10 Mobile
+ImeAddToDictionary.wav	ImeAddToDictionary	ui	Windows 10 Mobile
+ImeBluebirdOOV.wav	ImeBluebirdOOV	ui	Windows 10 Mobile
+ImeSelectCandidate.wav	ImeSelectCandidate	ui	Windows 10 Mobile
+InCallBuzz.ogg	InCallBuzz	telephony	Windows 10 Mobile
+KbdAccentPicker.wav	KbdAccentPicker	ui	Windows 10 Mobile
+KbdCaretFlickDown.wav	KbdCaretFlickDown	ui	Windows 10 Mobile
+KbdCaretFlickLR.wav	KbdCaretFlickLR	ui	Windows 10 Mobile
+KbdCaretFlickUp.wav	KbdCaretFlickUp	ui	Windows 10 Mobile
+KbdCaretJoystickDown.wav	KbdCaretJoystickDown	ui	Windows 10 Mobile
+KbdCaretJoystickLR.wav	KbdCaretJoystickLR	ui	Windows 10 Mobile
+KbdCaretJoystickUp.wav	KbdCaretJoystickUp	ui	Windows 10 Mobile
+KbdFunction.wav	KbdFunction	ui	Windows 10 Mobile
+KbdKeyTap.wav	KbdKeyTap	ui	Windows 10 Mobile
+KbdSpacebar.wav	KbdSpacebar	ui	Windows 10 Mobile
+LAT.ogg	LAT	telephony	Windows 10 Mobile
+lock.wav	lock	ui	Windows 10 Mobile
+NfcInRange.ogg	NfcInRange	notification	Windows 10 Mobile
+NfcPaymentFail.ogg	NfcPaymentFail	notification	Windows 10 Mobile
+NfcPaymentSuccess.ogg	NfcPaymentSuccess	notification	Windows 10 Mobile
+NfcTransactionComplete.ogg	NfcTransactionComplete	notification	Windows 10 Mobile
+PingRing.wav	PingRing	notification	Windows 10 Mobile
+Pip.wav	Pip	ui	Windows 10 Mobile
+Remind.ogg	Remind	notification	Windows 10 Mobile
+Reorder.wav	Reorder	ui	Windows 10 Mobile
+Ring01.ogg	Ring01	ringtone	Windows 10 Mobile
+Ring02.ogg	Ring02	ringtone	Windows 10 Mobile
+Ring03.ogg	Ring03	ringtone	Windows 10 Mobile
+Ring04.ogg	Ring04	ringtone	Windows 10 Mobile
+Ring05.ogg	Ring05	ringtone	Windows 10 Mobile
+Ring06.ogg	Ring06	ringtone	Windows 10 Mobile
+Ring07.ogg	Ring07	ringtone	Windows 10 Mobile
+Ring08.ogg	Ring08	ringtone	Windows 10 Mobile
+Ring09.ogg	Ring09	ringtone	Windows 10 Mobile
+Ring10.ogg	Ring10	ringtone	Windows 10 Mobile
+Ring11.ogg	Ring11	ringtone	Windows 10 Mobile
+Ring12.ogg	Ring12	ringtone	Windows 10 Mobile
+Ring13.ogg	Ring13	ringtone	Windows 10 Mobile
+Ring14.ogg	Ring14	ringtone	Windows 10 Mobile
+Ring15.ogg	Ring15	ringtone	Windows 10 Mobile
+Ring16.ogg	Ring16	ringtone	Windows 10 Mobile
+Ring17.ogg	Ring17	ringtone	Windows 10 Mobile
+Ring18.ogg	Ring18	ringtone	Windows 10 Mobile
+Ring19.ogg	Ring19	ringtone	Windows 10 Mobile
+Ring20.ogg	Ring20	ringtone	Windows 10 Mobile
+Ring21.ogg	Ring21	ringtone	Windows 10 Mobile
+ringback.wav	ringback	telephony	Windows 10 Mobile
+Ringback_400Hz+450Hz.wav	Ringback 400Hz+450Hz	telephony	Windows 10 Mobile
+Ringback_400Hzx25Hz.wav	Ringback 400Hzx25Hz	telephony	Windows 10 Mobile
+Ringback_425Hz_1000ms.wav	Ringback 425Hz 1000ms	telephony	Windows 10 Mobile
+Ringback_425Hz_1500ms.wav	Ringback 425Hz 1500ms	telephony	Windows 10 Mobile
+Ringback_425Hzx25Hz.wav	Ringback 425Hzx25Hz	telephony	Windows 10 Mobile
+Ringback_440Hz+480Hz_2000ms.wav	Ringback 440Hz+480Hz 2000ms	telephony	Windows 10 Mobile
+Ringback_440Hz_1500ms.wav	Ringback 440Hz 1500ms	telephony	Windows 10 Mobile
+Standard.wav	Standard	ringtone	Windows 10 Mobile
+unlock.wav	unlock	ui	Windows 10 Mobile
+Voiceprvcy.wav	Voiceprvcy	telephony	Windows 10 Mobile
+WiFiCallDisconnect.wav	WiFiCallDisconnect	telephony	Windows 10 Mobile
+WiFiConnected.wav	WiFiConnected	ui	Windows 10 Mobile
+WiFiDisconnected.wav	WiFiDisconnected	ui	Windows 10 Mobile

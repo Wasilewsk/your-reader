@@ -1,0 +1,19 @@
+file	display	category	pack
+audio-volume-change.oga	audio volume change	ui	Ubuntu Touch
+battery-low.oga	battery low	ui	Ubuntu Touch
+bell.oga	bell	ui	Ubuntu Touch
+complete.oga	complete	ui	Ubuntu Touch
+desktop-login.oga	desktop login	ui	Ubuntu Touch
+desktop-logoff.oga	desktop logoff	ui	Ubuntu Touch
+device-added.oga	device added	ui	Ubuntu Touch
+device-removed.oga	device removed	ui	Ubuntu Touch
+dialog-error.oga	dialog error	ui	Ubuntu Touch
+dialog-question.oga	dialog question	ui	Ubuntu Touch
+dialog-warning.oga	dialog warning	ui	Ubuntu Touch
+message-new-email.oga	message new email	ui	Ubuntu Touch
+message-new-instant.oga	message new instant	ui	Ubuntu Touch
+message.oga	message	ui	Ubuntu Touch
+power-plug.oga	power plug	ui	Ubuntu Touch
+power-unplug.oga	power unplug	ui	Ubuntu Touch
+system-ready.oga	system ready	ui	Ubuntu Touch
+trash-empty.oga	trash empty	ui	Ubuntu Touch

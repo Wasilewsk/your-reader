@@ -78,6 +78,7 @@ import static com.google.android.accessibility.utils.traversal.TraversalStrategy
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.FingerprintGestureController;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.os.Handler;
@@ -97,6 +98,8 @@ import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.TalkBackService;
 import com.google.android.accessibility.talkback.actor.SoundModes;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
+import com.google.android.accessibility.talkback.actor.macros.MacroPickerActivity;
+import com.google.android.accessibility.talkback.actor.macros.MacroRunner;
 import com.google.android.accessibility.talkback.actor.translation.TranslationManager;
 import com.google.android.accessibility.talkback.actor.SystemActionPerformer;
 import com.google.android.accessibility.talkback.analytics.TalkBackAnalytics;
@@ -241,11 +244,24 @@ public class GestureController {
   public void shutdown() {
     listEdgeScroller.cancel();
     translationManager.shutdown();
+    MacroRunner.stop();
   }
 
   /** Translates the last spoken phrase, for the context menu and command. */
   public boolean translateLastSpokenPhrase(EventId eventId) {
     return translationManager.translateLastSpokenPhrase(eventId);
+  }
+
+  /** Opens the list of macros so the user can pick one to run. */
+  private boolean launchMacroPicker() {
+    try {
+      Intent intent = new Intent(service, MacroPickerActivity.class);
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+      service.startActivity(intent);
+      return true;
+    } catch (RuntimeException e) {
+      return false;
+    }
   }
 
   /** Stops scrolling to the top or bottom when the user touches the screen or presses a key. */
@@ -623,6 +639,8 @@ public class GestureController {
     } else if (action.equals(
         service.getString(R.string.shortcut_value_translate_last_spoken_phrase))) {
       result = translationManager.translateLastSpokenPhrase(eventId);
+    } else if (action.equals(service.getString(R.string.shortcut_value_run_macro))) {
+      result = launchMacroPicker();
     } else if (action.equals(service.getString(R.string.shortcut_value_braille_keyboard))) {
       String inputMethodInfoId = KeyboardUtils.getEnabledImeId(service, service.getPackageName());
       if (!TextUtils.isEmpty(inputMethodInfoId)) {

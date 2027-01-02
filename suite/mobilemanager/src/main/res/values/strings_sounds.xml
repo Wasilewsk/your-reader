@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_sound_service_description">Plays the selected UI sound theme for clicks and other events in apps.</string>
+    <string name="ui_sounds_title">UI sound themes</string>
+    <string name="ringtones_title">Windows Phone and Windows 10 Mobile sounds</string>
+    <string name="ringtone_choose_title">Use %1$s as</string>
+    <string name="ringtone_preview">Preview</string>
+    <string name="ringtone_stop_preview">Stop preview</string>
+    <string name="ringtone_set_phone">Phone ringtone</string>
+    <string name="ringtone_set_notification">Notification sound</string>
+    <string name="ringtone_set_alarm">Alarm sound</string>
+    <string name="ringtone_permission_needed">Allow changing system settings, then try again.</string>
+    <string name="ringtone_set_ok">Set %1$s as %2$s.</string>
+    <string name="ringtone_set_failed">Could not set the sound. Android 10 or later may be needed, or the file picker is required.</string>
+    <string name="ringtone_vibration_custom">Vibration: custom metadata</string>
+    <string name="ringtone_vibration_generated">Vibration: generated, %1$d pulses</string>
+</resources>

@@ -44,6 +44,7 @@ import com.google.android.accessibility.talkback.Feedback.TriggerIntent.Action;
 import com.google.android.accessibility.talkback.Pipeline;
 import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.TalkBackService;
+import com.google.android.accessibility.talkback.actor.macros.MacroPickerActivity;
 import com.google.android.accessibility.talkback.analytics.TalkBackAnalytics;
 import com.google.android.accessibility.talkback.menurules.CustomActionMenu;
 import com.google.android.accessibility.talkback.preference.base.TextToSpeechSettingsFragment;
@@ -94,6 +95,7 @@ public class ContextMenuItemClickProcessor {
         || (itemId == R.id.spell_last_utterance)
         || (itemId == R.id.copy_last_utterance_to_clipboard)
         || (itemId == R.id.translate_last_utterance)
+        || (itemId == R.id.run_macro)
         || (itemId == R.id.verbosity)
         || (itemId == R.id.audio_ducking)
         || (itemId == R.id.sound_feedback)
@@ -139,6 +141,10 @@ public class ContextMenuItemClickProcessor {
           eventId, Feedback.part().setSpeech(Feedback.Speech.create(APPEND_SAVED)));
     } else if (itemId == R.id.translate_last_utterance) {
       service.translateLastSpokenPhrase(eventId);
+    } else if (itemId == R.id.run_macro) {
+      Intent intent = new Intent(service, MacroPickerActivity.class);
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+      service.startActivity(intent);
     } else if (itemId == R.id.verbosity) {
       Intent intent = createSettingsIntent();
       intent.putExtra(FRAGMENT_NAME, VerbosityPrefFragment.class.getName());

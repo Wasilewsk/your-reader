@@ -51,6 +51,24 @@ public class MobileManagerActivity extends Activity {
     status = Ui.status(this);
     root.addView(status);
 
+    // UI themes
+    root.addView(Ui.section(this, "Themes"));
+    root.addView(
+        Ui.button(
+            this,
+            "UI themes (app switcher and power menu)",
+            v -> startActivity(new Intent(this, fyi.quin.mobilemanager.uithemes.UiThemesActivity.class))));
+    root.addView(
+        Ui.button(
+            this,
+            "UI sound themes",
+            v -> startActivity(new Intent(this, fyi.quin.mobilemanager.sounds.UiSoundsActivity.class))));
+    root.addView(
+        Ui.button(
+            this,
+            "Windows Phone and Windows 10 Mobile ringtones",
+            v -> startActivity(new Intent(this, fyi.quin.mobilemanager.ringtones.RingtonesActivity.class))));
+
     // Ringtones
     root.addView(Ui.section(this, "Sounds"));
     root.addView(
